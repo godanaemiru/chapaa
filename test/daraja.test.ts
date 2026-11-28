@@ -73,10 +73,16 @@ describe("daraja", () => {
     expect(res.statusCode).toBe(200);
   });
 
+  it("answers an unknown Daraja route with an empty 404", async () => {
+    const res = await app.inject({ method: "POST", url: "/mpesa/doesnotexist/v1/x", headers: auth, payload: {} });
+    expect(res.statusCode).toBe(404);
+    expect(res.body).toBe("");
+  });
+
   it("rejects requests without a bearer token", async () => {
     const res = await app.inject({ method: "POST", url: "/mpesa/stkpush/v1/processrequest", payload: {} });
     expect(res.statusCode).toBe(404);
-    expect(res.json().errorCode).toBe("404.001.03");
+    expect(res.json().errorCode).toBe("404.001.04");
   });
 
   it("rejects a missing field", async () => {

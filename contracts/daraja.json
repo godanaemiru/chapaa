@@ -7,11 +7,18 @@
     "types": { "expires_in": ["number", "string"] }
   },
   {
-    "id": "daraja.error.invalid_token",
-    "source": "docs-mirror",
+    "id": "daraja.error.missing_auth_header",
+    "source": "sandbox",
     "status": 404,
-    "body": { "requestId": "x", "errorCode": "404.001.03", "errorMessage": "Invalid Access Token" },
-    "exact": { "errorCode": "404.001.03" }
+    "body": { "requestId": "ac7b-470b-8df7-23ab3cef38272709563", "errorCode": "404.001.04", "errorMessage": "Invalid Authentication Header" },
+    "exact": { "errorCode": "404.001.04", "errorMessage": "Invalid Authentication Header" }
+  },
+  {
+    "id": "daraja.error.oauth_missing_auth",
+    "source": "sandbox",
+    "status": 400,
+    "body": { "requestId": "ea01-4ead-b145-0fb4da34bce3655420", "errorCode": "400.008.01", "errorMessage": "Invalid Authentication passed" },
+    "exact": { "errorCode": "400.008.01", "errorMessage": "Invalid Authentication passed" }
   },
   {
     "id": "daraja.error.bad_request",

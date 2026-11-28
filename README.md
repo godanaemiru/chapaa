@@ -128,11 +128,11 @@ Each fixture says where it came from:
 
 | `source` | Meaning | Count |
 |---|---|---|
-| `sandbox` | recorded from the real sandbox with `scripts/record.ts` | 0 |
-| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 19 |
+| `sandbox` | observed on the real Daraja sandbox (2026-11-28), using unauthenticated requests only | 2 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 18 |
 | `unverified` | written from memory; the suite only pins current behaviour | 14 |
 
-All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until fixtures are recorded.
+The two `sandbox` fixtures are the error responses for a missing `Authorization` header (STK Push and OAuth), seen by calling the live sandbox without credentials. Everything that needs a logged-in session is still docs-mirror or unverified, and all MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until the full recorder has run with credentials.
 
 ### Recording real fixtures
 
@@ -162,7 +162,7 @@ Each step runs on its own, so a missing variable only skips that step. Recorded 
 
 ### Known differences from the real APIs
 
-- chapaa accepts any bearer token, so it never returns the real APIs' invalid-token errors for a token it didn't issue. Daraja answers `404 / 404.001.03` when no `Authorization` header is sent.
+- chapaa accepts any bearer token, any OAuth credentials and any MoMo subscription key. The real sandboxes reject them: Daraja answers an invalid token with `404 / 404.001.03` ("Invalid Access Token"), bad OAuth credentials with an empty `400`, and MoMo answers a missing or invalid subscription key with `401` and a `{statusCode, message}` body. chapaa only reproduces the missing-header case (`404.001.04` for Daraja).
 - Daraja rejects re-registering C2B URLs that are already registered (`500.003.1001`); chapaa lets you register again.
 - MoMo requires the callback URL host to be a hostname matching the API user's `providerCallbackHost` (not an IP; `INVALID_CALLBACK_URL_HOST` otherwise). chapaa accepts any URL, so a callback to `127.0.0.1` works locally but would be rejected by the real sandbox.
 - MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The callback's HTTP method and body aren't in the pages I could read; chapaa sends a `PUT` with the status body.

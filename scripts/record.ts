@@ -151,9 +151,11 @@ async function recordDaraja() {
   const bearer = { authorization: `Bearer ${(token.body as Json).access_token}` };
   const stkUrl = `${base}/mpesa/stkpush/v1/processrequest`;
 
-  await step("invalid-token error", async () => {
-    const res = await call("POST", stkUrl, { authorization: "Bearer invalid" }, {});
-    save("daraja.error.invalid_token", res.status, res.body);
+  await step("missing-auth-header errors", async () => {
+    const stk = await call("POST", stkUrl, {}, {});
+    save("daraja.error.missing_auth_header", stk.status, stk.body);
+    const oauth = await call("GET", `${base}/oauth/v1/generate?grant_type=client_credentials`, {});
+    save("daraja.error.oauth_missing_auth", oauth.status, oauth.body);
   });
   await step("bad-request error", async () => {
     const res = await call("POST", stkUrl, bearer, {});

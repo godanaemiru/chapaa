@@ -49,6 +49,12 @@ export function buildServer(overrides: ConfigOverrides = {}, logger = false): Fa
     }
   });
 
+  // Safaricom answers unknown routes with an empty 404 (observed on the sandbox).
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith("/mpesa") || req.url.startsWith("/oauth")) return reply.code(404).send();
+    return reply.code(404).send({ message: `Route ${req.method}:${req.url} not found`, error: "Not Found", statusCode: 404 });
+  });
+
   app.register(inspectorRoutes(ctx));
   app.register(darajaProvider(ctx));
   app.register(momoProvider(ctx));

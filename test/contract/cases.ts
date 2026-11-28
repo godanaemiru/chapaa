@@ -158,8 +158,9 @@ export function buildCases(h: Harness): Record<string, Driver> {
   return {
     "daraja.oauth.token": () =>
       h.call("GET", "/oauth/v1/generate?grant_type=client_credentials", { headers: { authorization: "Basic eA==" } }),
-    "daraja.error.invalid_token": () =>
+    "daraja.error.missing_auth_header": () =>
       h.call("POST", "/mpesa/stkpush/v1/processrequest", { payload: {} }),
+    "daraja.error.oauth_missing_auth": () => h.call("GET", "/oauth/v1/generate?grant_type=client_credentials"),
     "daraja.error.bad_request": () =>
       h.call("POST", "/mpesa/stkpush/v1/processrequest", { headers: bearer, payload: {} }),
 

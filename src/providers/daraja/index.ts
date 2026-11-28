@@ -59,7 +59,7 @@ export const darajaProvider: ProviderPlugin = (ctx: ProviderContext) => async (a
   app.addHook("onRequest", async (req, reply) => {
     if (req.url.startsWith("/oauth/")) return;
     if (!req.headers.authorization?.startsWith("Bearer ")) {
-      return apiError(reply, 404, "404.001.03", "Invalid Access Token");
+      return apiError(reply, 404, "404.001.04", "Invalid Authentication Header");
     }
   });
 
