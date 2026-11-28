@@ -1,9 +1,13 @@
 {
   "name": "mobisim",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Local emulator for African mobile-money APIs (M-Pesa Daraja, MTN MoMo). Realistic callbacks and failures, no KYC.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/godanaemiru/mobisim.git"
+  },
   "bin": {
     "mobisim": "dist/index.js"
   },

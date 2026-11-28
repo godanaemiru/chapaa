@@ -45,7 +45,7 @@ Run the emulator in CI next to your tests. It works on Linux, macOS and Windows 
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: <owner>/mobisim@<tag>
+  - uses: godanaemiru/mobisim@v0.1.0
     id: mobisim
     with:
       callback-delay-ms: 200
