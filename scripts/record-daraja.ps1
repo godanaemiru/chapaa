@@ -1,5 +1,7 @@
 # Asks for your Daraja sandbox credentials (not echoed, not saved) and runs the recorder.
 # Paste each value when prompted. Optional values can be left empty by pressing Enter.
+# Pass -CallbackUrl <public url> to skip that prompt (for example the address an ngrok tunnel to port 8787 prints).
+param([string]$CallbackUrl)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 
@@ -15,7 +17,8 @@ $env:DARAJA_CONSUMER_SECRET = Read-Secret 'Consumer secret'
 $env:DARAJA_PASSKEY = Read-Secret 'STK Push passkey (Test Credentials page)'
 $env:DARAJA_PHONE = '254708374149'
 
-$callback = Read-Host 'Public callback URL from your tunnel (optional, press Enter to skip)'
+$callback = $CallbackUrl
+if (-not $callback) { $callback = Read-Host 'Public callback URL from your tunnel (optional, press Enter to skip)' }
 if ($callback) { $env:CALLBACK_URL = $callback }
 
 $credential = Read-Secret 'Security credential for B2C, status and reversal (optional, press Enter to skip)'

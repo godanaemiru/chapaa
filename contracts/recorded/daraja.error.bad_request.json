@@ -3,7 +3,7 @@
   "source": "sandbox",
   "status": 400,
   "body": {
-    "requestId": "4e7d-425c-aa3e-9b62f1dcf8a22712986",
+    "requestId": "8f38-49f8-9be4-b87d691148b43136077",
     "errorCode": "400.002.02",
     "errorMessage": "Bad Request - Invalid BusinessShortCode"
   }

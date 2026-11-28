@@ -130,13 +130,15 @@ Each fixture says where it came from:
 
 | `source` | Meaning | Count |
 |---|---|---|
-| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 7 |
-| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 14 |
+| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 9 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 12 |
 | `unverified` | written from memory; the suite only pins current behaviour | 13 |
 
-The seven `sandbox` fixtures are the OAuth token, the STK Push response, a pending STK query (HTTP 200 with result code `4999`), the C2B simulate response, and three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request). The callbacks, B2C, Transaction Status, Reversal and Account Balance are still docs-mirror or unverified: they need a public callback URL and an initiator security credential that the first recording run didn't have. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
+The nine `sandbox` fixtures are the OAuth token, the STK Push response, the STK query both while pending (HTTP 200 with result code `4999`) and once settled, a real STK callback (a cancelled payment, code `1032`), the C2B simulate response, and three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request). B2C, Transaction Status, Reversal and Account Balance are still docs-mirror or unverified: they need an initiator security credential the recordings so far didn't have. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
 
-A real recording corrected chapaa once already: a pending STK query was emulated as an HTTP 500 error, and the sandbox returns a normal 200 with result code `4999` ("The transaction is still under processing"). The C2B URL registration call returned HTTP 500 (`500.003.1001`, "Service is currently unreachable") on the first try, so it hasn't been recorded.
+Real recordings have corrected chapaa twice so far. A pending STK query was emulated as an HTTP 500 error, and the sandbox returns a normal 200 with result code `4999` ("The transaction is still under processing"). A cancelled payment's description was "Request cancelled by user", and the sandbox sends "Request Cancelled by user." with a capital C and a full stop.
+
+The C2B URL registration call returned HTTP 500 (`500.003.1001`, "Service is currently unreachable") in both recording runs, so it isn't recorded, and neither is the C2B confirmation callback that depends on it. The successful-payment callback is also missing: the sandbox resolved the test payment as cancelled.
 
 ### Recording real fixtures
 

@@ -93,18 +93,18 @@
   },
   {
     "id": "daraja.stk.callback.cancelled",
-    "source": "docs-mirror",
+    "source": "sandbox",
     "body": {
       "Body": {
         "stkCallback": {
-          "MerchantRequestID": "29115-34620561-1",
-          "CheckoutRequestID": "ws_CO_191220191020363925",
+          "MerchantRequestID": "8f38-49f8-9be4-b87d691148b43136078",
+          "CheckoutRequestID": "ws_CO_291120260140591708374149",
           "ResultCode": 1032,
-          "ResultDesc": "Request cancelled by user"
+          "ResultDesc": "Request Cancelled by user."
         }
       }
     },
-    "exact": { "Body.stkCallback.ResultCode": 1032 }
+    "exact": { "Body.stkCallback.ResultCode": 1032, "Body.stkCallback.ResultDesc": "Request Cancelled by user." }
   },
   {
     "id": "daraja.c2b.register.response",

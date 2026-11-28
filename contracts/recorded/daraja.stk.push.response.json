@@ -3,8 +3,8 @@
   "source": "sandbox",
   "status": 200,
   "body": {
-    "MerchantRequestID": "ac7b-470b-8df7-23ab3cef38272713638",
-    "CheckoutRequestID": "ws_CO_291120260121445708374149",
+    "MerchantRequestID": "8f38-49f8-9be4-b87d691148b43136078",
+    "CheckoutRequestID": "ws_CO_291120260140591708374149",
     "ResponseCode": "0",
     "ResponseDescription": "Success. Request accepted for processing",
     "CustomerMessage": "Success. Request accepted for processing"

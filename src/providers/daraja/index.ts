@@ -26,7 +26,7 @@ const OUTCOMES: Record<
   { code: number; desc: string; state: Transaction["state"] }
 > = {
   success: { code: 0, desc: "The service request is processed successfully.", state: "succeeded" },
-  user_cancelled: { code: 1032, desc: "Request cancelled by user", state: "failed" },
+  user_cancelled: { code: 1032, desc: "Request Cancelled by user.", state: "failed" },
   insufficient_funds: {
     code: 1,
     desc: "The balance is insufficient for the transaction",

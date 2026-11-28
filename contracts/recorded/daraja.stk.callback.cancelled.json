@@ -1,0 +1,14 @@
+{
+  "id": "daraja.stk.callback.cancelled",
+  "source": "sandbox",
+  "body": {
+    "Body": {
+      "stkCallback": {
+        "MerchantRequestID": "8f38-49f8-9be4-b87d691148b43136078",
+        "CheckoutRequestID": "ws_CO_291120260140591708374149",
+        "ResultCode": 1032,
+        "ResultDesc": "Request Cancelled by user."
+      }
+    }
+  }
+}
