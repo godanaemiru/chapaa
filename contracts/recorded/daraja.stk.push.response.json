@@ -1,0 +1,12 @@
+{
+  "id": "daraja.stk.push.response",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "MerchantRequestID": "ac7b-470b-8df7-23ab3cef38272713638",
+    "CheckoutRequestID": "ws_CO_291120260121445708374149",
+    "ResponseCode": "0",
+    "ResponseDescription": "Success. Request accepted for processing",
+    "CustomerMessage": "Success. Request accepted for processing"
+  }
+}

@@ -131,16 +131,15 @@ export const darajaProvider: ProviderPlugin = (ctx: ProviderContext) => async (a
     if (!tx) {
       return apiError(reply, 400, "400.002.02", "Bad Request - Invalid CheckoutRequestID");
     }
-    if (tx.state === "pending") {
-      return apiError(reply, 500, "500.001.1001", "The transaction is being processed");
-    }
+    // Observed on the real sandbox: a pending payment is a normal 200 with result code 4999, not an HTTP error.
+    const pending = tx.state === "pending";
     return {
       ResponseCode: "0",
       ResponseDescription: "The service request has been accepted successfully",
       MerchantRequestID: tx.ids.MerchantRequestID,
       CheckoutRequestID: tx.ids.CheckoutRequestID,
-      ResultCode: String(tx.resultCode),
-      ResultDesc: tx.resultDesc,
+      ResultCode: pending ? "4999" : String(tx.resultCode),
+      ResultDesc: pending ? "The transaction is still under processing" : tx.resultDesc,
     };
   });
 

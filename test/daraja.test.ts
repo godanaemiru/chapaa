@@ -111,7 +111,8 @@ describe("daraja", () => {
       headers: auth,
       payload: { CheckoutRequestID },
     });
-    expect(pending.statusCode).toBe(500);
+    expect(pending.statusCode).toBe(200);
+    expect(pending.json().ResultCode).toBe("4999");
 
     await waitFor(() => received.length === 1);
     const cb = received[0].Body.stkCallback;

@@ -1,0 +1,10 @@
+{
+  "id": "daraja.error.bad_request",
+  "source": "sandbox",
+  "status": 400,
+  "body": {
+    "requestId": "4e7d-425c-aa3e-9b62f1dcf8a22712986",
+    "errorCode": "400.002.02",
+    "errorMessage": "Bad Request - Invalid BusinessShortCode"
+  }
+}

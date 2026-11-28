@@ -1,0 +1,10 @@
+{
+  "id": "daraja.error.missing_auth_header",
+  "source": "sandbox",
+  "status": 404,
+  "body": {
+    "requestId": "ac7b-470b-8df7-23ab3cef38272713636",
+    "errorCode": "404.001.04",
+    "errorMessage": "Invalid Authentication Header"
+  }
+}

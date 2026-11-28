@@ -1,0 +1,9 @@
+{
+  "id": "daraja.oauth.token",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "access_token": "REDACTED",
+    "expires_in": "3599"
+  }
+}

@@ -130,11 +130,13 @@ Each fixture says where it came from:
 
 | `source` | Meaning | Count |
 |---|---|---|
-| `sandbox` | observed on the real Daraja sandbox (2026-11-28), using unauthenticated requests only | 2 |
-| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 18 |
-| `unverified` | written from memory; the suite only pins current behaviour | 14 |
+| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 7 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 14 |
+| `unverified` | written from memory; the suite only pins current behaviour | 13 |
 
-The two `sandbox` fixtures are the error responses for a missing `Authorization` header (STK Push and OAuth), seen by calling the live sandbox without credentials. Everything that needs a logged-in session is still docs-mirror or unverified, and all MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until the full recorder has run with credentials.
+The seven `sandbox` fixtures are the OAuth token, the STK Push response, a pending STK query (HTTP 200 with result code `4999`), the C2B simulate response, and three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request). The callbacks, B2C, Transaction Status, Reversal and Account Balance are still docs-mirror or unverified: they need a public callback URL and an initiator security credential that the first recording run didn't have. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
+
+A real recording corrected chapaa once already: a pending STK query was emulated as an HTTP 500 error, and the sandbox returns a normal 200 with result code `4999` ("The transaction is still under processing"). The C2B URL registration call returned HTTP 500 (`500.003.1001`, "Service is currently unreachable") on the first try, so it hasn't been recorded.
 
 ### Recording real fixtures
 

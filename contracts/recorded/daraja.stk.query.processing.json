@@ -1,0 +1,13 @@
+{
+  "id": "daraja.stk.query.processing",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "ResponseCode": "0",
+    "ResponseDescription": "The service request has been accepted successfully",
+    "MerchantRequestID": "ac7b-470b-8df7-23ab3cef38272713638",
+    "CheckoutRequestID": "ws_CO_291120260121445708374149",
+    "ResultCode": "4999",
+    "ResultDesc": "The transaction is still under processing"
+  }
+}

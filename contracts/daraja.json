@@ -56,10 +56,17 @@
   },
   {
     "id": "daraja.stk.query.processing",
-    "source": "unverified",
-    "status": 500,
-    "body": { "requestId": "x", "errorCode": "500.001.1001", "errorMessage": "The transaction is being processed" },
-    "exact": { "errorCode": "500.001.1001" }
+    "source": "sandbox",
+    "status": 200,
+    "body": {
+      "ResponseCode": "0",
+      "ResponseDescription": "The service request has been accepted successfully",
+      "MerchantRequestID": "ac7b-470b-8df7-23ab3cef38272713638",
+      "CheckoutRequestID": "ws_CO_291120260121445708374149",
+      "ResultCode": "4999",
+      "ResultDesc": "The transaction is still under processing"
+    },
+    "exact": { "ResponseCode": "0", "ResultCode": "4999", "ResultDesc": "The transaction is still under processing" }
   },
   {
     "id": "daraja.stk.callback.success",

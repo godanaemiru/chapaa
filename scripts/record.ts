@@ -191,15 +191,18 @@ async function recordDaraja() {
           Timestamp: timestamp,
           CheckoutRequestID: checkoutId,
         });
+      // The sandbox reports a pending payment as HTTP 200 with ResultCode "4999" (observed 2026-11-29).
+      const pending = (r: { status: number; body: unknown }) => r.status >= 400 || (r.body as Json).ResultCode === "4999";
       let result = await query();
-      if (result.status >= 400) {
+      if (pending(result)) {
         save("daraja.stk.query.processing", result.status, result.body);
-        for (let i = 0; i < 24 && result.status >= 400; i++) {
+        // A sandbox payment to a test number may never settle, so only wait briefly.
+        for (let i = 0; i < 6 && pending(result); i++) {
           await sleep(5000);
           result = await query();
         }
       }
-      if (result.status < 400) save("daraja.stk.query.response", result.status, result.body);
+      if (!pending(result)) save("daraja.stk.query.response", result.status, result.body);
     }
 
     const callback = (await rx.next("/stk")) as Json | undefined;
