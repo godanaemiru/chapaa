@@ -24,7 +24,9 @@
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "contract:record": "tsx scripts/record.ts"
+    "contract:record": "tsx scripts/record.ts",
+    "site:data": "npm run build && node scripts/capture-demo-data.mjs",
+    "site:preview": "npx --yes serve docs"
   },
   "dependencies": {
     "fastify": "^5.12.8"

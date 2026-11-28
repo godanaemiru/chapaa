@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chapaa: run M-Pesa and MTN MoMo on your own machine</title>
+  <meta name="description" content="chapaa is a local emulator for the M-Pesa Daraja and MTN MoMo APIs. Point your client at it, and make payments fail, time out or call back twice on purpose.">
+  <meta property="og:title" content="chapaa: run M-Pesa and MTN MoMo on your own machine">
+  <meta property="og:description" content="A local emulator for the Daraja and MoMo APIs, with scripted failures and misbehaving callbacks.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#edf1f5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2313283d'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23edf1f5' stroke-width='1.5'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='15' font-weight='900' fill='%23edf1f5'%3Ec%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/anybody-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="wrap bar">
+    <nav aria-label="Project links">
+      <a href="https://github.com/godanaemiru/chapaa">GitHub</a>
+      <a href="https://www.npmjs.com/package/chapaa">npm</a>
+      <a href="https://github.com/godanaemiru/chapaa#readme">Full reference</a>
+    </nav>
+  </div>
+
+  <header class="wrap hero" id="top">
+    <h1 class="wordmark">chapaa</h1>
+    <div class="hero-text">
+      <a class="flag" href="#checked">Alpha: not yet checked against the real sandboxes</a>
+      <p class="lede">Run M-Pesa and MTN MoMo on your own machine.</p>
+      <p>chapaa pretends to be the Daraja and MoMo APIs. Point your existing code at it, then make payments fail, time out, or call back twice, as many times as you like, without a sandbox account or an internet connection.</p>
+      <div class="run">
+        <code>npx chapaa</code>
+        <button type="button" id="copy">Copy</button>
+      </div>
+      <p class="meaning">chapaa is Swahili street slang for coins and small change.</p>
+    </div>
+
+    <section class="till" aria-labelledby="till-title">
+      <h2 id="till-title">Press a number</h2>
+      <p>chapaa picks the outcome from the customer's phone number. Choose one to see what your server would receive.</p>
+      <ul class="keys" id="keys" aria-label="Test phone numbers"></ul>
+      <div class="receipt" id="receipt" aria-live="polite"></div>
+    </section>
+  </header>
+
+  <main>
+    <section class="band" id="start">
+      <div class="wrap">
+        <h2>Point your code at it</h2>
+        <div class="body">
+          <p>Start chapaa. It needs Node.js 20 or newer.</p>
+<pre>npx chapaa
+<span class="c"># listening on http://localhost:8080</span>
+<span class="c"># inspector:  http://localhost:8080/__chapaa/</span></pre>
+          <p>Then change the host your code calls, from <code>https://sandbox.safaricom.co.ke</code> to <code>http://localhost:8080</code>. Paths, headers and bodies stay the same. chapaa accepts any bearer token, so you can skip the OAuth call while you experiment.</p>
+<pre>curl -X POST http://localhost:8080/mpesa/stkpush/v1/processrequest \
+  -H "Authorization: Bearer any-token" -H "Content-Type: application/json" \
+  -d '{"BusinessShortCode":174379,"Password":"...","Timestamp":"20261128120000",
+       "TransactionType":"CustomerPayBillOnline","Amount":10,
+       "PartyA":"254700000000","PartyB":174379,"PhoneNumber":"254700000000",
+       "CallBackURL":"http://localhost:3000/mpesa/callback",
+       "AccountReference":"INV-1042","TransactionDesc":"Order 1042"}'
+
+<span class="c"># {"MerchantRequestID":"29115-34620561-1","CheckoutRequestID":"ws_CO_28112026120000123456",</span>
+<span class="c">#  "ResponseCode":"0","ResponseDescription":"Success. Request accepted for processing", ...}</span></pre>
+          <p>Two seconds later your callback URL receives the payment result, as the receipt above shows. The inspector lists every transaction and every callback attempt, and can resend a callback.</p>
+          <h3>If your client library hard-codes the Safaricom host</h3>
+          <p>Of the four Daraja libraries we tried (<code>mpesa-api</code>, <code>@kepas/daraja-js</code>, <code>daraja.js</code> and <code>daraja-sdk-ts</code>), none lets you change the base URL. In our tests we redirected their requests with a small preload script, <a href="https://github.com/godanaemiru/chapaa/blob/main/examples/redirect-sandbox-to-chapaa.cjs">included in the repo</a>. It is for tests only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="covers">
+      <div class="wrap">
+        <h2>What it covers</h2>
+        <div class="body">
+          <div class="two">
+            <div>
+              <h3>M-Pesa Daraja</h3>
+              <ul>
+                <li>OAuth token</li>
+                <li>STK Push and STK Query</li>
+                <li>C2B register URLs and simulate, with validation and confirmation callbacks</li>
+                <li>B2C payments</li>
+                <li>Transaction Status</li>
+                <li>Reversal</li>
+                <li>Account Balance</li>
+              </ul>
+            </div>
+            <div>
+              <h3>MTN MoMo</h3>
+              <ul>
+                <li>API user, API key and token</li>
+                <li>Collections: request to pay and its status</li>
+                <li>Disbursements: transfer and its status</li>
+                <li>Account balance</li>
+                <li>Callbacks as <code>PUT</code> to <code>X-Callback-Url</code></li>
+              </ul>
+            </div>
+          </div>
+          <p>State lives in memory by default. Set <code>CHAPAA_DB=./chapaa.db</code> to keep transactions and registrations in a SQLite file across restarts (needs Node.js 22.13 or newer).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="scenarios">
+      <div class="wrap">
+        <h2>Make it fail on purpose</h2>
+        <div class="body">
+          <p>The last digit of the test number decides what happens. Any other number succeeds.</p>
+          <table>
+            <thead><tr><th>Daraja number</th><th>MoMo number</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td class="num">254700000001</td><td class="num">46733123451</td><td>The customer cancels. Daraja sends result code 1032; MoMo reports <code>APPROVAL_REJECTED</code>.</td></tr>
+              <tr><td class="num">254700000002</td><td class="num">46733123452</td><td>Not enough balance. Daraja code 1; MoMo <code>NOT_ENOUGH_FUNDS</code>.</td></tr>
+              <tr><td class="num">254700000003</td><td class="num">46733123453</td><td>The customer never answers. No callback; a later status query reports a timeout.</td></tr>
+              <tr><td class="num">254700000004</td><td class="num">46733123454</td><td>The success callback arrives twice, identical.</td></tr>
+              <tr><td class="num">254700000005</td><td class="num">46733123455</td><td>The success callback arrives after 90 seconds, though the status already says paid.</td></tr>
+              <tr><td class="num">254700000006</td><td class="num">46733123456</td><td>The callback arrives before your API call returns.</td></tr>
+            </tbody>
+          </table>
+          <p>To force an outcome on any number, send the header <code>X-Chapaa-Scenario</code> with one of <code>success</code>, <code>user_cancelled</code>, <code>insufficient_funds</code>, <code>timeout</code>, <code>duplicate_callback</code>, <code>delayed_callback</code> or <code>early_callback</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="callbacks">
+      <div class="wrap">
+        <h2>Callbacks that misbehave</h2>
+        <div class="body">
+          <p>Most payment bugs hide in the callback. chapaa lets you produce the awkward cases on demand.</p>
+          <h3>Early callbacks</h3>
+          <p>The <code>early_callback</code> scenario delivers the callback before it answers your API call. That finds code that saves the transaction ID only after the response comes back.</p>
+          <h3>Duplicates and delays</h3>
+          <p>Callbacks that arrive twice, or long after the status query says paid, show whether your handler is safe to run more than once.</p>
+          <h3>Out-of-order callbacks</h3>
+          <p>Set <code>CHAPAA_CHAOS_CALLBACK_JITTER_MS=500</code> and each callback is delayed by a random amount, so payments started together finish in a different order.</p>
+          <h3>Retries</h3>
+          <p>chapaa sends each callback once by default. MTN's documentation says MoMo does the same, with no retry. To test a receiver that is sometimes down, set <code>CHAPAA_RETRY_MAX_ATTEMPTS=3</code> and chapaa retries with backoff, recording every attempt in the inspector.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="chaos">
+      <div class="wrap">
+        <h2>Chaos on demand</h2>
+        <div class="body">
+          <p>Random faults are off until you turn them on. A seed makes them repeatable, so a failure you see in CI can be replayed.</p>
+<pre>CHAPAA_CHAOS_HTTP_ERROR_RATE=0.1       <span class="c"># 10% of API calls get a 503</span>
+CHAPAA_CHAOS_LATENCY_MS=200-1500       <span class="c"># every call takes 200 to 1500 ms longer</span>
+CHAPAA_CHAOS_OUTCOME_FAILURE_RATE=0.2  <span class="c"># 20% of unscripted payments fail at random</span>
+CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failures</span></pre>
+          <p>Change them while chapaa runs, for example from a single test:</p>
+<pre>curl -X PUT http://localhost:8080/__chapaa/chaos \
+  -H "Content-Type: application/json" -d '{"httpErrorRate":1}'</pre>
+          <p>Scripted outcomes, such as a test number or the scenario header, are never overridden by chaos.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="ci">
+      <div class="wrap">
+        <h2>In CI</h2>
+        <div class="body">
+          <p>The GitHub Action starts chapaa before your tests and works on Linux, macOS and Windows runners.</p>
+<pre>steps:
+  - uses: actions/checkout@v4
+  - uses: godanaemiru/chapaa@v0.2.4
+    id: chapaa
+  - run: npm test
+    env:
+      DARAJA_BASE_URL: ${{ steps.chapaa.outputs.url }}</pre>
+          <p>The URL is also exported to every later step as <code>CHAPAA_URL</code>. Call <code>POST $CHAPAA_URL/__chapaa/reset</code> between test files to start each one clean.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="checked">
+      <div class="wrap">
+        <h2>What is checked, and what isn't</h2>
+        <div class="body">
+          <div class="honest">
+            <p><strong>chapaa is alpha.</strong> It has not been checked against the real sandboxes with a logged-in account, so a passing test against chapaa means it matches what we believe, not what Safaricom or MTN actually return.</p>
+          </div>
+          <p>What we have done:</p>
+          <ul>
+            <li>103 automated tests pass on Ubuntu and Windows with Node 22 and 24, and the GitHub Action is smoke-tested on macOS too.</li>
+            <li>Four real Daraja client libraries run their whole flow through chapaa, and their own callback parsers read what chapaa sends.</li>
+            <li>Of 34 response and callback shapes in the contract suite, 2 were observed on the real Daraja sandbox, 18 follow the Daraja docs (read through a third-party mirror), and 14 are written from memory. All the MoMo ones are in that last group.</li>
+          </ul>
+          <p>Where it is known to be more forgiving than the real APIs:</p>
+          <ul>
+            <li>It accepts any bearer token, any OAuth credentials and any MoMo subscription key.</li>
+            <li>It lets you register C2B URLs again; Daraja refuses if they are already registered.</li>
+            <li>It accepts any callback URL; MoMo requires a registered hostname.</li>
+          </ul>
+          <p>The full list, and how to record real responses with your own sandbox credentials, is in the <a href="https://github.com/godanaemiru/chapaa#contract-tests">contract tests section</a> of the README. Recorded fixtures and bug reports are very welcome.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>chapaa is open source under the MIT license. <a href="https://github.com/godanaemiru/chapaa">Source and issues</a>, <a href="https://www.npmjs.com/package/chapaa">npm package</a>.</p>
+      <p>Not affiliated with or endorsed by Safaricom or MTN. M-Pesa, Daraja and MoMo are used only to describe API compatibility.</p>
+    </div>
+  </footer>
+
+  <script src="assets/demo-data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
