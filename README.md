@@ -1,0 +1,161 @@
+# mobisim
+
+A local emulator for African mobile-money APIs. Point your existing M-Pesa (Daraja) code at `localhost` and get realistic callbacks and failures. No KYC, no sandbox credentials, no internet.
+
+> Status: early scaffold. Daraja (STK Push, C2B, B2C, Transaction Status, Reversal) and MTN MoMo (Collections, Disbursements) exist. Endpoint shapes were written from memory and **must be verified against the live sandboxes** before this is trusted.
+
+## Run
+
+```bash
+npm install
+npm run dev          # http://localhost:8080
+```
+
+Inspector UI: <http://localhost:8080/__mobisim/>
+
+## Trigger failures
+
+Pick the outcome with a magic phone number or the `X-Mobisim-Scenario` header (header wins).
+
+| Phone | Scenario | Behaviour |
+|---|---|---|
+| `254700000001` | `user_cancelled` | callback `ResultCode 1032` |
+| `254700000002` | `insufficient_funds` | callback `ResultCode 1` |
+| `254700000003` | `timeout` | no callback; query returns `1037` |
+| `254700000004` | `duplicate_callback` | success callback delivered twice |
+| `254700000005` | `delayed_callback` | success state now, callback after 90s |
+| `46733123451`–`55` | same five, for MTN MoMo | MoMo callbacks are `PUT`; failures carry `reason.code` (`APPROVAL_REJECTED`, `NOT_ENOUGH_FUNDS`, `EXPIRED`) |
+| `254700000006` / `46733123456` | `early_callback` | the callback is delivered **before** the API call returns, to catch code that stores the transaction id only after the response |
+| anything else | `success` | success callback after 2s |
+
+## Configuration (env)
+
+| Variable | Default | |
+|---|---|---|
+| `PORT` | `8080` | |
+| `MOBISIM_CALLBACK_DELAY_MS` | `2000` | delay before the outcome is final |
+| `MOBISIM_DELAYED_CALLBACK_MS` | `90000` | delay for `delayed_callback` |
+| `MOBISIM_DB` | unset | SQLite file path; see Persistence |
+| `MOBISIM_REWRITE_LOCALHOST_TO` | unset | e.g. `host.docker.internal`, so callbacks to `localhost` reach the host from inside Docker |
+
+## GitHub Action
+
+Run the emulator in CI next to your tests. It works on Linux, macOS and Windows runners.
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: <owner>/mobisim@<tag>
+    id: mobisim
+    with:
+      callback-delay-ms: 200
+      chaos-seed: 1
+  - run: npm test
+    env:
+      DARAJA_BASE_URL: ${{ steps.mobisim.outputs.url }}   # also exported to every later step as MOBISIM_URL
+  - if: failure()
+    run: cat "${{ steps.mobisim.outputs.log-file }}"
+```
+
+- Your app and tests reach it at `http://127.0.0.1:8080` (change with `port`). Callback URLs pointing at localhost work as they are, because everything runs on the same machine.
+- Call `POST $MOBISIM_URL/__mobisim/reset` between test files so they start clean, and `PUT $MOBISIM_URL/__mobisim/chaos` to turn faults on for one test.
+- Inputs mirror the environment variables below: `port`, `db`, `callback-delay-ms`, `delayed-callback-ms`, `rewrite-localhost-to`, `chaos-http-error-rate`, `chaos-outcome-failure-rate`, `chaos-latency-ms`, `chaos-callback-jitter-ms`, `chaos-seed`, `retry-max-attempts`, `retry-base-delay-ms`, `retry-factor`, plus `node-version` (default 22), `wait-timeout` (default 30 s) and `package`.
+- `package: local` (the default) builds the mobisim source that ships with the action, which takes about 20 s. Once mobisim is published to npm, `package: mobisim@x.y.z` skips the build.
+- The step fails, with the emulator log printed, if the port is already taken or the server doesn't come up in time.
+- The emulator keeps running until the job ends; it isn't stopped by a post step.
+
+## Persistence
+
+By default all state is in memory and lost on exit. Set `MOBISIM_DB=./mobisim.db` to keep it in a SQLite file: transactions with their callback history, C2B URL registrations and MoMo API users survive restarts.
+
+```bash
+docker run -p 8080:8080 -v mobisim-data:/data -e MOBISIM_DB=/data/mobisim.db mobisim
+```
+
+- In Git Bash on Windows, prefix the `docker run` command with `MSYS_NO_PATHCONV=1`, or Git Bash rewrites `/data/mobisim.db` into a Windows path.
+- Needs Node.js 22.13 or newer (it uses the built-in `node:sqlite`, which prints an experimental warning). Without `MOBISIM_DB` it still runs on Node 20.
+- Changes are written about every 200 ms and again on shutdown, so a hard kill can lose the last fraction of a second.
+- Transactions still pending at shutdown come back as timed out (Daraja query `ResultCode 1037`, MoMo `FAILED`/`EXPIRED`), since their timers are gone. Callbacks that were scheduled but not yet sent, such as a 90 s `delayed_callback`, are dropped.
+- `POST /__mobisim/reset` clears the stored transactions too. Registrations and API users are kept.
+- The schema is versioned: an older mobisim refuses to open a database written by a newer one.
+
+## Chaos mode
+
+Off by default. Faults apply to provider routes only, never to `/__mobisim/*`.
+
+| Variable | Effect |
+|---|---|
+| `MOBISIM_CHAOS_HTTP_ERROR_RATE` | fraction (0–1) of API requests answered `503` before processing |
+| `MOBISIM_CHAOS_OUTCOME_FAILURE_RATE` | fraction of transactions with no magic phone or header that get a random non-success scenario |
+| `MOBISIM_CHAOS_CALLBACK_JITTER_MS` | each callback is delayed by a random 0–N ms extra, so callbacks for transactions started close together arrive in a different order than they were created |
+| `MOBISIM_CHAOS_LATENCY_MS` | `min-max` (or a single value) added to every API request |
+| `MOBISIM_CHAOS_SEED` | makes the random choices reproducible, for CI |
+
+Change it while running, e.g. per test: `PUT /__mobisim/chaos` with `{"httpErrorRate": 0.2, "latencyMs": {"min": 100, "max": 800}}`; `GET` shows the current values. Explicit scenarios (magic phone, header) are never overridden by chaos.
+
+## Callback retries
+
+By default each callback is sent once. Set `MOBISIM_RETRY_MAX_ATTEMPTS` above 1 to retry on connection errors and non-2xx responses, waiting `MOBISIM_RETRY_BASE_DELAY_MS` (default 1000) × `MOBISIM_RETRY_FACTOR` (default 2) to the power of the attempt. Each attempt is listed in the inspector. Whether and how the real providers retry is unverified, so match it to your own provider's docs. Validation calls and manual resends are never retried.
+
+## Implemented
+
+- Daraja: `GET /oauth/v1/generate`, `POST /mpesa/stkpush/v1/processrequest`, `POST /mpesa/stkpushquery/v1/query`
+- Daraja C2B: `POST /mpesa/c2b/{v1,v2}/registerurl`, `POST /mpesa/c2b/v1/simulate`. Simulate calls your ValidationURL first (reply `{"ResultCode":"0"}` to accept), then your ConfirmationURL. If validation is unreachable, `ResponseType` decides (`Completed` accepts, `Cancelled` rejects).
+- Daraja B2C: `POST /mpesa/b2c/{v1,v3}/paymentrequest` with an async result to `ResultURL`. `user_cancelled` maps to `ResultCode 2001`, `insufficient_funds` to `1`.
+- Daraja Transaction Status `POST /mpesa/transactionstatus/v1/query` and Reversal `POST /mpesa/reversal/v1/request`: look up the original by receipt number (from an STK callback, C2B `TransID` or B2C result). An unknown id returns 400. A second reversal returns result code `11`.
+- MTN MoMo: `POST /v1_0/apiuser`, `POST /v1_0/apiuser/:id/apikey`, `GET /v1_0/apiuser/:id`, `POST /{collection,disbursement}/token`, `POST /collection/v1_0/requesttopay` + `GET …/:ref`, `POST /disbursement/v1_0/transfer` + `GET …/:ref`, `GET /{collection,disbursement}/v1_0/account/balance` (static `1000 EUR` for now). Duplicate `X-Reference-Id` returns 409. Credentials and subscription keys are accepted without checking.
+- Inspector: `GET /__mobisim/transactions`, `GET`/`PUT /__mobisim/chaos`, `POST /__mobisim/reset`, `POST /__mobisim/transactions/:id/resend`
+
+## Roadmap
+
+See the MVP scope: Daraja C2B/B2C/Reversal/Transaction Status, MTN MoMo collections and disbursements, contract tests against real sandboxes.
+
+## Contract tests
+
+`npm test` includes a contract suite (`test/contract.test.ts`) that drives mobisim and compares every response and callback with a fixture in `contracts/`: same keys, same JSON types, and a few exact values such as `ResponseCode: "0"`. It catches emulator drift, for example a missing `ResultParameter` or a number where the real API sends a string.
+
+Each fixture says where it came from:
+
+| `source` | Meaning | Count |
+|---|---|---|
+| `sandbox` | recorded from the real sandbox with `scripts/record.ts` | 0 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 19 |
+| `unverified` | written from memory; the suite only pins current behaviour | 12 |
+
+All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until fixtures are recorded.
+
+### Recording real fixtures
+
+Needs sandbox credentials (not included). The recorder writes `contracts/recorded/<id>.json`, which overrides the matching fixture on the next test run. It is untested against the live sandboxes, since I had no credentials.
+
+```bash
+# Daraja: consumer key/secret and the STK passkey from the developer portal
+DARAJA_CONSUMER_KEY=... DARAJA_CONSUMER_SECRET=... DARAJA_PASSKEY=... DARAJA_PHONE=2547... \
+  npm run contract:record -- daraja
+
+# MTN MoMo: Collection subscription key; the callback host must be a hostname, not an IP
+MOMO_COLLECTION_KEY=... MOMO_CALLBACK_HOST=example.com npm run contract:record -- momo
+```
+
+To also record callbacks, expose a local port with a tunnel and set `CALLBACK_URL=https://<tunnel>/cb` (the recorder listens on `RECORD_PORT`, default 8787). Recorded `access_token` and `apiKey` values are replaced with `REDACTED`. After recording, run `npm test` and fix whatever differs. Recorded fixtures keep the `exact`, `optional` and `types` hints from the doc fixture, so edit those by hand if the real API turns out to omit a field sometimes.
+
+### Known differences from the real APIs
+
+- Daraja rejects re-registering C2B URLs that are already registered (`500.003.1001`); mobisim lets you register again.
+- MoMo requires the callback URL host to be a hostname matching the API user's `providerCallbackHost` (not an IP; `INVALID_CALLBACK_URL_HOST` otherwise). mobisim accepts any URL, so a callback to `127.0.0.1` works locally but would be rejected by the real sandbox.
+- MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The callback's HTTP method and body aren't in the pages I could read; mobisim sends a `PUT` with the status body.
+- The MoMo failure reasons `APPROVAL_REJECTED` and `EXPIRED` are not in the failure-reason table I could read (it lists `NOT_ENOUGH_FUNDS`, `PAYER_NOT_FOUND`, `COULD_NOT_PERFORM_TRANSACTION` and others). They come from memory.
+- Daraja's documented samples disagree with their own parameter tables on string versus number for `ResponseCode`, `ResultCode` and `expires_in`. mobisim follows the samples, and the OAuth contract accepts either type for `expires_in`.
+- Daraja `Password`, `SecurityCredential` and MoMo credentials and subscription keys are accepted without checking.
+
+## Adding a provider
+
+Implement a `ProviderPlugin` (`src/providers/types.ts`): a Fastify plugin that uses the shared `Store` and `CallbackDispatcher`. See `src/providers/daraja/index.ts`.
+
+## Not affiliated
+
+Not affiliated with or endorsed by Safaricom, MTN or any provider. Product names are used only to describe API compatibility.
+
+## License
+
+MIT

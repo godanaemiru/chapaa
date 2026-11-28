@@ -1,0 +1,92 @@
+[
+  { "id": "momo.apiuser.create", "source": "unverified", "status": 201, "body": null },
+  { "id": "momo.apikey.create", "source": "unverified", "status": 201, "body": { "apiKey": "x" } },
+  {
+    "id": "momo.token",
+    "source": "unverified",
+    "status": 200,
+    "body": { "access_token": "x", "token_type": "access_token", "expires_in": 3600 }
+  },
+  { "id": "momo.requesttopay.response", "source": "unverified", "status": 202, "body": null },
+  { "id": "momo.transfer.response", "source": "unverified", "status": 202, "body": null },
+  {
+    "id": "momo.requesttopay.status.successful",
+    "source": "unverified",
+    "status": 200,
+    "body": {
+      "amount": "10",
+      "currency": "EUR",
+      "externalId": "x",
+      "payer": { "partyIdType": "MSISDN", "partyId": "46733123450" },
+      "payerMessage": "x",
+      "payeeNote": "x",
+      "status": "SUCCESSFUL",
+      "financialTransactionId": "x"
+    },
+    "optional": ["payerMessage", "payeeNote"],
+    "exact": { "status": "SUCCESSFUL" }
+  },
+  {
+    "id": "momo.requesttopay.status.failed",
+    "source": "unverified",
+    "status": 200,
+    "body": {
+      "amount": "10",
+      "currency": "EUR",
+      "externalId": "x",
+      "payer": { "partyIdType": "MSISDN", "partyId": "46733123452" },
+      "payerMessage": "x",
+      "payeeNote": "x",
+      "status": "FAILED",
+      "reason": { "code": "NOT_ENOUGH_FUNDS", "message": "x" }
+    },
+    "optional": ["payerMessage", "payeeNote"],
+    "exact": { "status": "FAILED", "reason.code": "NOT_ENOUGH_FUNDS" }
+  },
+  {
+    "id": "momo.transfer.status.successful",
+    "source": "unverified",
+    "status": 200,
+    "body": {
+      "amount": "5",
+      "currency": "EUR",
+      "externalId": "x",
+      "payee": { "partyIdType": "MSISDN", "partyId": "46733123450" },
+      "payerMessage": "x",
+      "payeeNote": "x",
+      "status": "SUCCESSFUL",
+      "financialTransactionId": "x"
+    },
+    "optional": ["payerMessage", "payeeNote"],
+    "exact": { "status": "SUCCESSFUL" }
+  },
+  {
+    "id": "momo.callback.successful",
+    "source": "unverified",
+    "body": {
+      "amount": "10",
+      "currency": "EUR",
+      "externalId": "x",
+      "payer": { "partyIdType": "MSISDN", "partyId": "46733123450" },
+      "payerMessage": "x",
+      "payeeNote": "x",
+      "status": "SUCCESSFUL",
+      "financialTransactionId": "x"
+    },
+    "optional": ["payerMessage", "payeeNote"],
+    "exact": { "status": "SUCCESSFUL" }
+  },
+  {
+    "id": "momo.balance",
+    "source": "unverified",
+    "status": 200,
+    "body": { "availableBalance": "1000", "currency": "EUR" }
+  },
+  {
+    "id": "momo.error.duplicate_reference",
+    "source": "unverified",
+    "status": 409,
+    "body": { "code": "RESOURCE_ALREADY_EXIST", "message": "x" },
+    "exact": { "code": "RESOURCE_ALREADY_EXIST" }
+  }
+]

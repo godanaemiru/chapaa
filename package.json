@@ -1,0 +1,33 @@
+{
+  "name": "mobisim",
+  "version": "0.0.1",
+  "description": "Local emulator for African mobile-money APIs (M-Pesa Daraja, MTN MoMo). Realistic callbacks and failures, no KYC.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "mobisim": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "contract:record": "tsx scripts/record.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

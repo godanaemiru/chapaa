@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ["22", "24"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  action:
+    name: action smoke test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mobisim
+        uses: ./
+        with:
+          port: "8099"
+          callback-delay-ms: "50"
+      - name: Run an STK Push against the emulator
+        shell: bash
+        run: |
+          test "${{ steps.mobisim.outputs.url }}" = "$MOBISIM_URL"
+          curl -fsS -u a:b "$MOBISIM_URL/oauth/v1/generate" | grep access_token
+          res=$(curl -fsS -X POST "$MOBISIM_URL/mpesa/stkpush/v1/processrequest" \
+            -H "authorization: Bearer t" -H "content-type: application/json" \
+            -d '{"BusinessShortCode":1,"Password":"x","Timestamp":"1","TransactionType":"CustomerPayBillOnline","Amount":10,"PartyA":"254700000000","PartyB":1,"PhoneNumber":"254700000000","CallBackURL":"http://127.0.0.1:9/cb","AccountReference":"r","TransactionDesc":"d"}')
+          id=$(echo "$res" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).CheckoutRequestID')
+          sleep 1
+          curl -fsS -X POST "$MOBISIM_URL/mpesa/stkpushquery/v1/query" \
+            -H "authorization: Bearer t" -H "content-type: application/json" \
+            -d "{\"CheckoutRequestID\":\"$id\"}" | grep '"ResultCode":"0"'
+      - name: Emulator log
+        if: failure()
+        shell: bash
+        run: cat "${{ steps.mobisim.outputs.log-file }}"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mobisim .
+      - name: Container answers requests
+        run: |
+          docker run -d --name mobisim -p 8080:8080 mobisim
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/__mobisim/transactions && exit 0
+            sleep 1
+          done
+          docker logs mobisim
+          exit 1

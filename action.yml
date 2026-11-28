@@ -1,0 +1,107 @@
+name: mobisim
+description: Start a local emulator for M-Pesa Daraja and MTN MoMo so your tests can run against realistic callbacks and failures.
+author: mobisim contributors
+branding:
+  icon: server
+  color: green
+
+inputs:
+  package:
+    description: >-
+      What to install. "local" (default) builds the mobisim source shipped with this action.
+      Any other value is passed to `npm install -g`, e.g. `mobisim@0.1.0`.
+    default: local
+  node-version:
+    description: Node.js version. SQLite persistence needs 22.13 or newer.
+    default: "22"
+  port:
+    description: Port to listen on.
+    default: "8080"
+  wait-timeout:
+    description: Seconds to wait for mobisim to become ready.
+    default: "30"
+  db:
+    description: SQLite file path to persist state across restarts. Empty keeps everything in memory.
+    default: ""
+  callback-delay-ms:
+    description: Delay before a transaction settles and its callback is sent.
+    default: ""
+  delayed-callback-ms:
+    description: Delay used by the delayed_callback scenario.
+    default: ""
+  rewrite-localhost-to:
+    description: Rewrite localhost callback URLs to this host (rarely needed in CI).
+    default: ""
+  chaos-http-error-rate:
+    description: Fraction (0-1) of API requests answered with 503.
+    default: ""
+  chaos-outcome-failure-rate:
+    description: Fraction (0-1) of default transactions given a random non-success scenario.
+    default: ""
+  chaos-latency-ms:
+    description: Added latency per request, as "min-max" or a single value.
+    default: ""
+  chaos-callback-jitter-ms:
+    description: Random extra delay (0-N ms) per callback, to reorder callbacks.
+    default: ""
+  chaos-seed:
+    description: Seed that makes chaos reproducible.
+    default: ""
+  retry-max-attempts:
+    description: Callback delivery attempts (1 means no retries).
+    default: ""
+  retry-base-delay-ms:
+    description: Delay before the first callback retry.
+    default: ""
+  retry-factor:
+    description: Backoff multiplier between callback retries.
+    default: ""
+
+outputs:
+  url:
+    description: Base URL of the running emulator, e.g. http://127.0.0.1:8080
+    value: ${{ steps.start.outputs.url }}
+  log-file:
+    description: Path of the emulator log, handy to print when a test fails.
+    value: ${{ steps.start.outputs.log-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install mobisim
+      shell: bash
+      env:
+        IN_PACKAGE: ${{ inputs.package }}
+      run: |
+        if [ "$IN_PACKAGE" = "local" ]; then
+          cd "$GITHUB_ACTION_PATH"
+          npm ci
+          npm run build
+          npm install -g .
+        else
+          npm install -g "$IN_PACKAGE"
+        fi
+
+    - name: Start mobisim
+      id: start
+      shell: bash
+      env:
+        IN_PORT: ${{ inputs.port }}
+        IN_WAIT_TIMEOUT: ${{ inputs.wait-timeout }}
+        IN_DB: ${{ inputs.db }}
+        IN_CALLBACK_DELAY_MS: ${{ inputs.callback-delay-ms }}
+        IN_DELAYED_CALLBACK_MS: ${{ inputs.delayed-callback-ms }}
+        IN_REWRITE_LOCALHOST_TO: ${{ inputs.rewrite-localhost-to }}
+        IN_CHAOS_HTTP_ERROR_RATE: ${{ inputs.chaos-http-error-rate }}
+        IN_CHAOS_OUTCOME_FAILURE_RATE: ${{ inputs.chaos-outcome-failure-rate }}
+        IN_CHAOS_LATENCY_MS: ${{ inputs.chaos-latency-ms }}
+        IN_CHAOS_CALLBACK_JITTER_MS: ${{ inputs.chaos-callback-jitter-ms }}
+        IN_CHAOS_SEED: ${{ inputs.chaos-seed }}
+        IN_RETRY_MAX_ATTEMPTS: ${{ inputs.retry-max-attempts }}
+        IN_RETRY_BASE_DELAY_MS: ${{ inputs.retry-base-delay-ms }}
+        IN_RETRY_FACTOR: ${{ inputs.retry-factor }}
+      run: bash "$GITHUB_ACTION_PATH/action/start.sh"

@@ -1,0 +1,294 @@
+[
+  {
+    "id": "daraja.oauth.token",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": { "access_token": "c9SQxWWhmdVRlyh0zh8gZDTkubVF", "expires_in": 3599 },
+    "types": { "expires_in": ["number", "string"] }
+  },
+  {
+    "id": "daraja.error.invalid_token",
+    "source": "docs-mirror",
+    "status": 404,
+    "body": { "requestId": "x", "errorCode": "404.001.03", "errorMessage": "Invalid Access Token" },
+    "exact": { "errorCode": "404.001.03" }
+  },
+  {
+    "id": "daraja.error.bad_request",
+    "source": "docs-mirror",
+    "status": 400,
+    "body": { "requestId": "x", "errorCode": "400.002.02", "errorMessage": "Bad Request - Invalid BusinessShortCode" },
+    "exact": { "errorCode": "400.002.02" }
+  },
+  {
+    "id": "daraja.stk.push.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "MerchantRequestID": "29115-34620561-1",
+      "CheckoutRequestID": "ws_CO_191220191020363925",
+      "ResponseCode": "0",
+      "ResponseDescription": "Success. Request accepted for processing",
+      "CustomerMessage": "Success. Request accepted for processing"
+    },
+    "exact": { "ResponseCode": "0" }
+  },
+  {
+    "id": "daraja.stk.query.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "ResponseCode": "0",
+      "ResponseDescription": "The service request has been accepted successfully",
+      "MerchantRequestID": "29115-34620561-1",
+      "CheckoutRequestID": "ws_CO_191220191020363925",
+      "ResultCode": "0",
+      "ResultDesc": "The service request is processed successfully."
+    },
+    "exact": { "ResponseCode": "0", "ResultCode": "0" }
+  },
+  {
+    "id": "daraja.stk.query.processing",
+    "source": "unverified",
+    "status": 500,
+    "body": { "requestId": "x", "errorCode": "500.001.1001", "errorMessage": "The transaction is being processed" },
+    "exact": { "errorCode": "500.001.1001" }
+  },
+  {
+    "id": "daraja.stk.callback.success",
+    "source": "docs-mirror",
+    "body": {
+      "Body": {
+        "stkCallback": {
+          "MerchantRequestID": "29115-34620561-1",
+          "CheckoutRequestID": "ws_CO_191220191020363925",
+          "ResultCode": 0,
+          "ResultDesc": "The service request is processed successfully.",
+          "CallbackMetadata": {
+            "Item": [
+              { "Name": "Amount", "Value": 1.0 },
+              { "Name": "MpesaReceiptNumber", "Value": "NLJ7RT61SV" },
+              { "Name": "TransactionDate", "Value": 20191219102115 },
+              { "Name": "PhoneNumber", "Value": 254708374149 }
+            ]
+          }
+        }
+      }
+    },
+    "exact": { "Body.stkCallback.ResultCode": 0 }
+  },
+  {
+    "id": "daraja.stk.callback.cancelled",
+    "source": "docs-mirror",
+    "body": {
+      "Body": {
+        "stkCallback": {
+          "MerchantRequestID": "29115-34620561-1",
+          "CheckoutRequestID": "ws_CO_191220191020363925",
+          "ResultCode": 1032,
+          "ResultDesc": "Request cancelled by user"
+        }
+      }
+    },
+    "exact": { "Body.stkCallback.ResultCode": 1032 }
+  },
+  {
+    "id": "daraja.c2b.register.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": { "OriginatorCoversationID": "x", "ResponseCode": "0", "ResponseDescription": "Success" },
+    "exact": { "ResponseCode": "0" }
+  },
+  {
+    "id": "daraja.c2b.simulate.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "OriginatorCoversationID": "x",
+      "ResponseCode": "0",
+      "ResponseDescription": "Accept the service request successfully."
+    },
+    "exact": { "ResponseCode": "0", "ResponseDescription": "Accept the service request successfully." }
+  },
+  {
+    "id": "daraja.c2b.confirmation",
+    "source": "docs-mirror",
+    "body": {
+      "TransactionType": "Pay Bill",
+      "TransID": "RKTQDM7W6S",
+      "TransTime": "20191122063845",
+      "TransAmount": "5.00",
+      "BusinessShortCode": "600984",
+      "BillRefNumber": "account",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "25.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "2547 ***** 126",
+      "FirstName": "John",
+      "MiddleName": "",
+      "LastName": "Doe"
+    }
+  },
+  {
+    "id": "daraja.b2c.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "ConversationID": "AG_20191219_00005797af5d7d75f652",
+      "OriginatorConversationID": "16740-34861180-1",
+      "ResponseCode": "0",
+      "ResponseDescription": "Accept the service request successfully."
+    },
+    "exact": { "ResponseCode": "0", "ResponseDescription": "Accept the service request successfully." }
+  },
+  {
+    "id": "daraja.b2c.result.success",
+    "source": "docs-mirror",
+    "body": {
+      "Result": {
+        "ResultType": 0,
+        "ResultCode": 0,
+        "ResultDesc": "The service request is processed successfully.",
+        "OriginatorConversationID": "16740-34861180-1",
+        "ConversationID": "AG_20191219_00005797af5d7d75f652",
+        "TransactionID": "NLJ41HAY6Q",
+        "ResultParameters": {
+          "ResultParameter": [
+            { "Key": "TransactionAmount", "Value": 10 },
+            { "Key": "TransactionReceipt", "Value": "NLJ41HAY6Q" },
+            { "Key": "ReceiverPartyPublicName", "Value": "254708374149 - John Doe" },
+            { "Key": "TransactionCompletedDateTime", "Value": "19.12.2019 11:45:50" },
+            { "Key": "B2CUtilityAccountAvailableFunds", "Value": 10116.0 },
+            { "Key": "B2CWorkingAccountAvailableFunds", "Value": 900000.0 },
+            { "Key": "B2CRecipientIsRegisteredCustomer", "Value": "Y" },
+            { "Key": "B2CChargesPaidAccountAvailableFunds", "Value": 0.0 }
+          ]
+        },
+        "ReferenceData": { "ReferenceItem": { "Key": "QueueTimeoutURL", "Value": "https://example.com/timeout" } }
+      }
+    },
+    "exact": { "Result.ResultCode": 0 }
+  },
+  {
+    "id": "daraja.b2c.result.failure",
+    "source": "docs-mirror",
+    "body": {
+      "Result": {
+        "ResultType": 0,
+        "ResultCode": 2001,
+        "ResultDesc": "The initiator information is invalid.",
+        "OriginatorConversationID": "12337-23509183-5",
+        "ConversationID": "AG_20200120_0000657265d5fa9ae5c0",
+        "TransactionID": "OAK0000000",
+        "ReferenceData": { "ReferenceItem": { "Key": "QueueTimeoutURL", "Value": "https://example.com/timeout" } }
+      }
+    },
+    "exact": { "Result.ResultCode": 2001 }
+  },
+  {
+    "id": "daraja.txstatus.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "OriginatorConversationID": "AG_20191219_000044fe5d0f13f78a1a",
+      "ConversationID": "AG_20191219_00005797af5d7d75f652",
+      "ResponseCode": "0",
+      "ResponseDescription": "Accept the service request successfully."
+    },
+    "exact": { "ResponseCode": "0" }
+  },
+  {
+    "id": "daraja.txstatus.result.success",
+    "source": "docs-mirror",
+    "body": {
+      "Result": {
+        "ConversationID": "AG_20191219_00005797af5d7d75f652",
+        "OriginatorConversationID": "16740-34861180-1",
+        "ReferenceData": { "ReferenceItem": { "Key": "Occasion" } },
+        "ResultCode": 0,
+        "ResultDesc": "The service request is processed successfully.",
+        "ResultParameters": {
+          "ResultParameter": [
+            { "Key": "DebitPartyName", "Value": "600310 - Safaricom333" },
+            { "Key": "OriginatorConversationID", "Value": "16740-34861180-1" },
+            { "Key": "InitiatedTime", "Value": "20191219113411" },
+            { "Key": "DebitAccountType", "Value": "Utility Account" },
+            { "Key": "DebitPartyCharges", "Value": "" },
+            { "Key": "TransactionReason" },
+            { "Key": "ReasonType", "Value": "Business Payment" },
+            { "Key": "TransactionStatus", "Value": "Completed" },
+            { "Key": "FinalisedTime", "Value": "20191219113411" },
+            { "Key": "Amount", "Value": "300" },
+            { "Key": "ConversationID", "Value": "AG_20191219_00005797af5d7d75f652" },
+            { "Key": "ReceiptNo", "Value": "MBN0000000" }
+          ]
+        },
+        "ResultType": 0,
+        "TransactionID": "MBN0000000"
+      }
+    },
+    "exact": { "Result.ResultCode": 0 }
+  },
+  {
+    "id": "daraja.reversal.response",
+    "source": "docs-mirror",
+    "status": 200,
+    "body": {
+      "OriginatorConversationID": "71840-27539181-07",
+      "ConversationID": "AG_20210706_12346c8e6f8858ec8e3b",
+      "ResponseCode": "0",
+      "ResponseDescription": "Accept the service request successfully."
+    },
+    "exact": { "ResponseCode": "0" }
+  },
+  {
+    "id": "daraja.reversal.result.success",
+    "source": "docs-mirror",
+    "body": {
+      "Result": {
+        "ResultType": 0,
+        "ResultCode": 0,
+        "ResultDesc": "The service request is processed successfully.",
+        "OriginatorConversationID": "8521-4298025-1",
+        "ConversationID": "AG_20181005_00004d7ee675c0c7ee0b",
+        "TransactionID": "MJ561H6X5O",
+        "ResultParameters": {
+          "ResultParameter": [
+            { "Key": "DebitAccountBalance", "Value": "Utility Account|KES|51661.00|51661.00|0.00|0.00" },
+            { "Key": "Amount", "Value": 1.0 },
+            { "Key": "TransCompletedTime", "Value": 20211114132711 },
+            { "Key": "OriginalTransactionID", "Value": "MJ551H6X5D" },
+            { "Key": "Charge", "Value": 0.0 },
+            { "Key": "CreditPartyPublicName", "Value": "254708374149 - John Doe" },
+            { "Key": "DebitPartyPublicName", "Value": "600984 - Safaricom" }
+          ]
+        },
+        "ReferenceData": { "ReferenceItem": { "Key": "QueueTimeoutURL", "Value": "https://example.com/timeout" } }
+      }
+    },
+    "exact": { "Result.ResultCode": 0 }
+  },
+  {
+    "id": "daraja.reversal.result.failure",
+    "source": "docs-mirror",
+    "body": {
+      "Result": {
+        "ResultType": 0,
+        "ResultCode": "R000002",
+        "ResultDesc": "The OriginalTransactionID is invalid.",
+        "OriginatorConversationID": "8521-4298025-1",
+        "ConversationID": "AG_20181005_00004d7ee675c0c7ee0b",
+        "TransactionID": "SKE0000000",
+        "ReferenceData": { "ReferenceItem": { "Key": "QueueTimeoutURL", "Value": "https://example.com/timeout" } }
+      }
+    },
+    "exact": { "Result.ResultCode": "R000002" }
+  },
+  {
+    "id": "daraja.reversal.error.invalid_transaction",
+    "source": "docs-mirror",
+    "status": 400,
+    "body": { "requestId": "x", "errorCode": "400.002.02", "errorMessage": "Bad Request - Invalid TransactionID" },
+    "exact": { "errorCode": "400.002.02", "errorMessage": "Bad Request - Invalid TransactionID" }
+  }
+]
