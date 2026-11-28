@@ -2,13 +2,21 @@
 
 A local emulator for African mobile-money APIs. Point your existing M-Pesa (Daraja) code at `localhost` and get realistic callbacks and failures. No KYC, no sandbox credentials, no internet.
 
-> Status: early scaffold. Daraja (STK Push, C2B, B2C, Transaction Status, Reversal) and MTN MoMo (Collections, Disbursements) exist. Endpoint shapes were written from memory and **must be verified against the live sandboxes** before this is trusted.
+> **Alpha.** chapaa has not yet been checked against the real sandboxes. The Daraja response shapes follow the Daraja v3 docs (read through a third-party mirror); the MTN MoMo shapes are mostly from memory and unconfirmed. Treat a passing test against chapaa as "matches what we believe", and still test against the real sandbox before going live. See [Contract tests](#contract-tests) for exactly what is verified, and issues and recorded fixtures are very welcome.
+
+Supported: Daraja (STK Push, C2B, B2C, Transaction Status, Reversal) and MTN MoMo (Collections, Disbursements).
 
 ## Run
 
 ```bash
+npx chapaa           # http://localhost:8080
+```
+
+From a clone:
+
+```bash
 npm install
-npm run dev          # http://localhost:8080
+npm run dev
 ```
 
 Inspector UI: <http://localhost:8080/__chapaa/>
@@ -45,7 +53,7 @@ Run the emulator in CI next to your tests. It works on Linux, macOS and Windows 
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: godanaemiru/chapaa@v0.2.0
+  - uses: godanaemiru/chapaa@v0.2.1
     id: chapaa
     with:
       callback-delay-ms: 200
