@@ -137,4 +137,53 @@ export function registerAdmin(app: FastifyInstance, ctx: ProviderContext) {
     });
     return accepted(ids);
   });
+
+  app.post("/mpesa/accountbalance/v1/query", async (req, reply) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const missing = missingField(body, ["CommandID", "PartyA", "QueueTimeOutURL", "ResultURL"]);
+    if (missing) return apiError(reply, 400, "400.002.02", `Bad Request - Invalid ${missing}`);
+    if (body.CommandID !== "AccountBalance") return apiError(reply, 400, "400.002.02", "Bad Request - Invalid CommandID");
+
+    const phone = String(body.PartyA);
+    const scenario = scenarioFor(ctx, req, reply, phone);
+    if (!scenario) return reply;
+
+    const ids = conversationIds();
+    const tx: Transaction = {
+      id: randomUUID(),
+      provider: "daraja",
+      kind: "account_balance",
+      state: "pending",
+      scenario,
+      amount: 0,
+      phone,
+      ids,
+      callbackUrl: String(body.ResultURL),
+      request: body,
+      createdAt: new Date().toISOString(),
+      attempts: [],
+    };
+    ctx.store.add(tx);
+
+    await scheduleOutcome(ctx, tx, scenario, () => {
+      tx.receipt = receiptNumber();
+      tx.state = "succeeded";
+      tx.resultCode = 0;
+      tx.resultDesc = PROCESSED;
+      return resultEnvelope(tx, 0, PROCESSED, queueTimeoutReference(tx), [
+        {
+          Key: "AccountBalance",
+          Value: [
+            "Working Account|KES|700000.00|700000.00|0.00|0.00",
+            "Float Account|KES|0.00|0.00|0.00|0.00",
+            "Utility Account|KES|228037.00|228037.00|0.00|0.00",
+            "Charges Paid Account|KES|-1540.00|-1540.00|0.00|0.00",
+            "Organization Settlement Account|KES|0.00|0.00|0.00|0.00",
+          ].join("&"),
+        },
+        { Key: "BOCompletedTime", Value: darajaTimestamp() },
+      ]);
+    });
+    return accepted(ids);
+  });
 }

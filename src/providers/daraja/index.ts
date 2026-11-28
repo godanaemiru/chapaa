@@ -81,9 +81,6 @@ export const darajaProvider: ProviderPlugin = (ctx: ProviderContext) => async (a
     if (String(body.AccountReference).length > 12) {
       return apiError(reply, 400, "400.002.02", "Bad Request - Invalid AccountReference");
     }
-    if (body.TransactionDesc !== undefined && String(body.TransactionDesc).length > 13) {
-      return apiError(reply, 400, "400.002.02", "Bad Request - Invalid TransactionDesc");
-    }
 
     const phone = String(body.PhoneNumber);
     const scenario = scenarioFor(ctx, req, reply, phone);

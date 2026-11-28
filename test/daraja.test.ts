@@ -63,6 +63,16 @@ describe("daraja", () => {
     expect(res.json().access_token).toBeTruthy();
   });
 
+  it("accepts the long TransactionDesc that popular client libraries send by default", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/mpesa/stkpush/v1/processrequest",
+      headers: auth,
+      payload: stkBody("254700000000", { TransactionDesc: "Lipa na Mpesa Online", AccountReference: "CompanyXLTD" }),
+    });
+    expect(res.statusCode).toBe(200);
+  });
+
   it("rejects requests without a bearer token", async () => {
     const res = await app.inject({ method: "POST", url: "/mpesa/stkpush/v1/processrequest", payload: {} });
     expect(res.statusCode).toBe(404);

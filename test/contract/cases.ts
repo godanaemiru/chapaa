@@ -105,6 +105,21 @@ export function buildCases(h: Harness): Record<string, Driver> {
       }),
     });
 
+  const accountBalance = (tag: string) =>
+    h.call("POST", "/mpesa/accountbalance/v1/query", {
+      headers: bearer,
+      payload: {
+        Initiator: "api",
+        SecurityCredential: "x",
+        CommandID: "AccountBalance",
+        PartyA: 600992,
+        IdentifierType: 4,
+        Remarks: "balance",
+        QueueTimeOutURL: `${h.base}/timeout`,
+        ResultURL: h.cb(tag),
+      },
+    });
+
   const momoHeaders = (ref: string, tag?: string) => ({
     ...bearer,
     "x-reference-id": ref,
@@ -217,6 +232,13 @@ export function buildCases(h: Harness): Record<string, Driver> {
       return callback((await h.callbacks(tag, 2))[1]);
     },
     "daraja.reversal.error.invalid_transaction": () => reverse("NOSUCHTXN1", h.tag()),
+
+    "daraja.balance.response": () => accountBalance(h.tag()),
+    "daraja.balance.result.success": async () => {
+      const tag = h.tag();
+      await accountBalance(tag);
+      return callback((await h.callbacks(tag))[0]);
+    },
 
     "momo.apiuser.create": () =>
       h.call("POST", "/v1_0/apiuser", {

@@ -4,7 +4,9 @@ A local emulator for African mobile-money APIs. Point your existing M-Pesa (Dara
 
 > **Alpha.** chapaa has not yet been checked against the real sandboxes. The Daraja response shapes follow the Daraja v3 docs (read through a third-party mirror); the MTN MoMo shapes are mostly from memory and unconfirmed. Treat a passing test against chapaa as "matches what we believe", and still test against the real sandbox before going live. See [Contract tests](#contract-tests) for exactly what is verified, and issues and recorded fixtures are very welcome.
 
-Supported: Daraja (STK Push, C2B, B2C, Transaction Status, Reversal) and MTN MoMo (Collections, Disbursements).
+Supported: Daraja (STK Push, C2B, B2C, Transaction Status, Reversal, Account Balance) and MTN MoMo (Collections, Disbursements).
+
+Checked against real client code: the Daraja flows run unmodified through the npm libraries `mpesa-api`, `@kepas/daraja-js`, `daraja.js` and `daraja-sdk-ts` (pointed at chapaa with a network redirect, since none of them has a base-URL option), including their callback parsers. That shows chapaa is compatible with what typical clients send and parse, not that it matches the real sandbox.
 
 ## Run
 
@@ -128,7 +130,7 @@ Each fixture says where it came from:
 |---|---|---|
 | `sandbox` | recorded from the real sandbox with `scripts/record.ts` | 0 |
 | `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 19 |
-| `unverified` | written from memory; the suite only pins current behaviour | 12 |
+| `unverified` | written from memory; the suite only pins current behaviour | 14 |
 
 All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until fixtures are recorded.
 
