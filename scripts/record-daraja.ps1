@@ -21,10 +21,13 @@ $callback = $CallbackUrl
 if (-not $callback) { $callback = Read-Host 'Public callback URL from your tunnel (optional, press Enter to skip)' }
 if ($callback) { $env:CALLBACK_URL = $callback }
 
-$credential = Read-Secret 'Security credential for B2C, status and reversal (optional, press Enter to skip)'
+$credential = Read-Secret 'Security credential for B2C, status, reversal and balance (optional, press Enter to skip)'
 if ($credential) {
   $env:DARAJA_SECURITY_CREDENTIAL = $credential
-  $env:DARAJA_INITIATOR = 'testapi'
+  $initiator = Read-Host 'Initiator Name from the Test Credentials page (press Enter for testapi)'
+  $env:DARAJA_INITIATOR = $(if ($initiator) { $initiator } else { 'testapi' })
+  $business = Read-Host 'Shortcode 1 from the Test Credentials page (press Enter to use 600992)'
+  if ($business) { $env:DARAJA_B2C_SHORTCODE = $business }
 }
 
 npm run contract:record -- daraja

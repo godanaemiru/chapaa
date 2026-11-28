@@ -1,0 +1,20 @@
+{
+  "id": "daraja.b2c.result.failure",
+  "source": "sandbox",
+  "body": {
+    "Result": {
+      "ResultType": 0,
+      "ResultCode": 2001,
+      "ResultDesc": "The initiator information is invalid.",
+      "OriginatorConversationID": "5ea4c43b-3bb1-45f8-851d-9effb9652670",
+      "ConversationID": "AG_20261129_0100100305a2kidfq3ct",
+      "TransactionID": "UKT030GLBE",
+      "ReferenceData": {
+        "ReferenceItem": {
+          "Key": "QueueTimeoutURL",
+          "Value": "https://internalsandbox.safaricom.co.ke/mpesa/b2cresults/v1/submit"
+        }
+      }
+    }
+  }
+}

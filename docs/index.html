@@ -186,7 +186,7 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
           <ul>
             <li>103 automated tests pass on Ubuntu and Windows with Node 22 and 24, and the GitHub Action is smoke-tested on macOS too.</li>
             <li>Four real Daraja client libraries run their whole flow through chapaa, and their own callback parsers read what chapaa sends.</li>
-            <li>Of 34 response and callback shapes in the contract suite, 9 were observed on the real Daraja sandbox (OAuth, STK Push, the STK query pending and settled, a real STK callback, C2B simulate and three error responses), 12 follow the Daraja docs (read through a third-party mirror), and 13 are written from memory. All the MoMo ones are in that last group.</li>
+            <li>Of 34 response and callback shapes in the contract suite, 13 were observed on the real Daraja sandbox (OAuth, STK Push, the STK query pending and settled, a real STK callback, C2B simulate, B2C, Account Balance, a failed B2C result, a failed reversal and three error responses), 9 follow the Daraja docs (read through a third-party mirror), and 12 are written from memory. All the MoMo ones are in that last group.</li>
           </ul>
           <p>Where it is known to be more forgiving than the real APIs:</p>
           <ul>

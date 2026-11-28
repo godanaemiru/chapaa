@@ -130,15 +130,19 @@ Each fixture says where it came from:
 
 | `source` | Meaning | Count |
 |---|---|---|
-| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 9 |
-| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 12 |
-| `unverified` | written from memory; the suite only pins current behaviour | 13 |
+| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 13 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 9 |
+| `unverified` | written from memory; the suite only pins current behaviour | 12 |
 
-The nine `sandbox` fixtures are the OAuth token, the STK Push response, the STK query both while pending (HTTP 200 with result code `4999`) and once settled, a real STK callback (a cancelled payment, code `1032`), the C2B simulate response, and three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request). B2C, Transaction Status, Reversal and Account Balance are still docs-mirror or unverified: they need an initiator security credential the recordings so far didn't have. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
+The thirteen `sandbox` fixtures are the OAuth token, the STK Push response, the STK query both while pending (HTTP 200 with result code `4999`) and once settled, a real STK callback (a cancelled payment, code `1032`), the C2B simulate response, the B2C response, the Account Balance response, three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request), and two failure results: B2C with `2001` ("The initiator information is invalid.") and a reversal of an unknown transaction with `R000002`. The B2C failure and the reversal failure match what the docs mirror showed. Successful B2C, Transaction Status and Reversal results, and the Account Balance result, are not recorded yet: the sandbox rejected our initiator security credential (`2001`), so those calls never succeeded. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
 
-Real recordings have corrected chapaa twice so far. A pending STK query was emulated as an HTTP 500 error, and the sandbox returns a normal 200 with result code `4999` ("The transaction is still under processing"). A cancelled payment's description was "Request cancelled by user", and the sandbox sends "Request Cancelled by user." with a capital C and a full stop.
+Real recordings have corrected chapaa twice so far. A pending STK query was emulated as an HTTP 500 error, and the sandbox usually returns a normal 200 with result code `4999` ("The transaction is still under processing"). A cancelled payment's description was "Request cancelled by user", and the sandbox sends "Request Cancelled by user." with a capital C and a full stop.
 
-The C2B URL registration call returned HTTP 500 (`500.003.1001`, "Service is currently unreachable") in both recording runs, so it isn't recorded, and neither is the C2B confirmation callback that depends on it. The successful-payment callback is also missing: the sandbox resolved the test payment as cancelled.
+Behaviour that chapaa does not reproduce yet:
+- The sandbox answered a pending STK query once with HTTP 500, `errorCode` `500.001.1001` and an empty `errorMessage`, instead of the usual 200 with `4999`. It is not deterministic, and chapaa always returns the 200 form.
+- A failed Account Balance request returns result code `2001` with parameters `ActionType`, `ErrorMsg` and `BOCompletedTime`. chapaa has no failing balance scenario.
+- The C2B URL registration call returned HTTP 500 (`500.003.1001`, "Service is currently unreachable") in every recording run, so it isn't recorded, and neither is the C2B confirmation callback that depends on it.
+- The sandbox resolved every test payment as cancelled, so a successful-payment callback isn't recorded either.
 
 ### Recording real fixtures
 

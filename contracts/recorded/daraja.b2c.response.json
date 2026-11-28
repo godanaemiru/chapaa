@@ -1,0 +1,11 @@
+{
+  "id": "daraja.b2c.response",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "ConversationID": "AG_20261129_0100100305a2kidfq3ct",
+    "OriginatorConversationID": "5ea4c43b-3bb1-45f8-851d-9effb9652670",
+    "ResponseCode": "0",
+    "ResponseDescription": "Accept the service request successfully."
+  }
+}

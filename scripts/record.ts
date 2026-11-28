@@ -195,7 +195,10 @@ async function recordDaraja() {
       const pending = (r: { status: number; body: unknown }) => r.status >= 400 || (r.body as Json).ResultCode === "4999";
       let result = await query();
       if (pending(result)) {
-        save("daraja.stk.query.processing", result.status, result.body);
+        // The sandbox sometimes answers a pending query with HTTP 500 / 500.001.1001 and an empty message instead
+        // (seen once). Only the 200 / 4999 form is the recorded fixture; the 500 form is noted in the README.
+        if (result.status < 400) save("daraja.stk.query.processing", result.status, result.body);
+        else console.log(`pending STK query answered HTTP ${result.status} ${JSON.stringify(result.body)} (not saved)`);
         // A sandbox payment to a test number may never settle, so only wait briefly.
         for (let i = 0; i < 6 && pending(result); i++) {
           await sleep(5000);
@@ -286,6 +289,22 @@ async function recordDaraja() {
     if (result && String(result.Result?.ResultCode) === "0") save("daraja.txstatus.result.success", undefined, result);
   });
 
+  await step("Account Balance", async () => {
+    const res = await call("POST", `${base}/mpesa/accountbalance/v1/query`, bearer, {
+      Initiator: initiator(),
+      SecurityCredential: securityCredential(),
+      CommandID: "AccountBalance",
+      PartyA: businessCode(),
+      IdentifierType: "4",
+      Remarks: "contract",
+      QueueTimeOutURL: hook("/balance/timeout"),
+      ResultURL: hook("/balance/result"),
+    });
+    save("daraja.balance.response", res.status, res.body);
+    const result = (await rx.next("/balance/result")) as Json | undefined;
+    if (result && String(result.Result?.ResultCode) === "0") save("daraja.balance.result.success", undefined, result);
+  });
+
   await step("Reversal", async () => {
     const reverse = (id: string) =>
       call("POST", `${base}/mpesa/reversal/v1/request`, bearer,
@@ -293,7 +312,12 @@ async function recordDaraja() {
 
     const unknown = await reverse("NOSUCHTXN1");
     if (unknown.status >= 400) save("daraja.reversal.error.invalid_transaction", unknown.status, unknown.body);
-    else await rx.next("/admin/result", 30_000);
+    else {
+      // The sandbox accepts a reversal of an unknown transaction and reports R000002 in the result callback.
+      save("daraja.reversal.response", unknown.status, unknown.body);
+      const rejected = (await rx.next("/admin/result", 60_000)) as Json | undefined;
+      if (rejected) save(String(rejected.Result?.ResultCode) === "0" ? "daraja.reversal.result.success" : "daraja.reversal.result.failure", undefined, rejected);
+    }
 
     if (!receipt) throw new Error("no completed transaction to reverse");
     const first = await reverse(receipt);
