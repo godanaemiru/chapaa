@@ -1,6 +1,6 @@
 {
   "name": "chapaa",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Local emulator for African mobile-money APIs (M-Pesa Daraja, MTN MoMo). Realistic callbacks and failures, no KYC.",
   "type": "module",
   "license": "MIT",
