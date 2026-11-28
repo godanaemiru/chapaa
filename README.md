@@ -134,21 +134,33 @@ All MoMo fixtures are `unverified`: the MTN pages I could read didn't include re
 
 ### Recording real fixtures
 
-Needs sandbox credentials (not included). The recorder writes `contracts/recorded/<id>.json`, which overrides the matching fixture on the next test run. It is untested against the live sandboxes, since I had no credentials.
+Needs sandbox credentials (not included). The recorder writes `contracts/recorded/<id>.json`, which overrides the matching fixture on the next test run, and prints which fixtures it could not record. Its request flow was exercised only against chapaa itself (as a stand-in server), never against the live sandboxes, so expect to adjust it on the first real run.
 
 ```bash
-# Daraja: consumer key/secret and the STK passkey from the developer portal
+# Daraja
 DARAJA_CONSUMER_KEY=... DARAJA_CONSUMER_SECRET=... DARAJA_PASSKEY=... DARAJA_PHONE=2547... \
   npm run contract:record -- daraja
 
-# MTN MoMo: Collection subscription key; the callback host must be a hostname, not an IP
+# MTN MoMo (the callback host must be a hostname, not an IP)
 MOMO_COLLECTION_KEY=... MOMO_CALLBACK_HOST=example.com npm run contract:record -- momo
 ```
 
-To also record callbacks, expose a local port with a tunnel and set `CALLBACK_URL=https://<tunnel>/cb` (the recorder listens on `RECORD_PORT`, default 8787). Recorded `access_token` and `apiKey` values are replaced with `REDACTED`. After recording, run `npm test` and fix whatever differs. Recorded fixtures keep the `exact`, `optional` and `types` hints from the doc fixture, so edit those by hand if the real API turns out to omit a field sometimes.
+What each extra variable unlocks:
+
+| Fixtures | Needs |
+|---|---|
+| Daraja OAuth, error bodies, STK Push and query | the variables above only |
+| STK callback, C2B register/simulate/confirmation, B2C results, Transaction Status, Reversal results | `CALLBACK_URL`, a public base URL (for example from a tunnel) that forwards to the recorder's local port `RECORD_PORT` (default 8787). The recorder serves `/stk`, `/confirm`, `/validate`, `/b2c/result`, `/admin/result` and `/momo` under it |
+| C2B | optionally `DARAJA_C2B_SHORTCODE` (default 600984) |
+| B2C, Transaction Status, Reversal | `DARAJA_INITIATOR` plus either `DARAJA_SECURITY_CREDENTIAL` or `DARAJA_CERT_PATH` (the portal's sandbox certificate) and `DARAJA_INITIATOR_PASSWORD`; optionally `DARAJA_B2C_SHORTCODE` (default 600992) |
+| MoMo disbursement | `MOMO_DISBURSEMENT_KEY`, optionally `MOMO_PAYEE` |
+| MoMo failed status | `MOMO_PAYERS=46733123450,<another sandbox number>`: one request is made per number, and the `SUCCESSFUL` and `FAILED` outcomes are each recorded |
+
+Each step runs on its own, so a missing variable only skips that step. Recorded `access_token` and `apiKey` values are replaced with `REDACTED`. After recording, run `npm test` and fix whatever differs. Recorded fixtures keep the `exact`, `optional` and `types` hints from the doc fixture, so edit those by hand if the real API turns out to omit a field sometimes. The recorder refuses a local `DARAJA_BASE` or `MOMO_BASE` unless `RECORD_OUT` points at a scratch folder, so output from a local server can't be saved as sandbox fixtures.
 
 ### Known differences from the real APIs
 
+- chapaa accepts any bearer token, so it never returns the real APIs' invalid-token errors for a token it didn't issue. Daraja answers `404 / 404.001.03` when no `Authorization` header is sent.
 - Daraja rejects re-registering C2B URLs that are already registered (`500.003.1001`); chapaa lets you register again.
 - MoMo requires the callback URL host to be a hostname matching the API user's `providerCallbackHost` (not an IP; `INVALID_CALLBACK_URL_HOST` otherwise). chapaa accepts any URL, so a callback to `127.0.0.1` works locally but would be rejected by the real sandbox.
 - MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The callback's HTTP method and body aren't in the pages I could read; chapaa sends a `PUT` with the status body.

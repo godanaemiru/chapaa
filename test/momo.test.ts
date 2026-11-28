@@ -85,6 +85,38 @@ describe("momo", () => {
     expect(token.json().token_type).toBe("access_token");
   });
 
+  it("accepts an empty body even when Content-Type is application/json", async () => {
+    const id = randomUUID();
+    await app.inject({
+      method: "POST",
+      url: "/v1_0/apiuser",
+      headers: { "x-reference-id": id, "content-type": "application/json" },
+      payload: JSON.stringify({ providerCallbackHost: "example.com" }),
+    });
+    const key = await app.inject({
+      method: "POST",
+      url: `/v1_0/apiuser/${id}/apikey`,
+      headers: { "content-type": "application/json" },
+    });
+    expect(key.statusCode).toBe(201);
+    const token = await app.inject({
+      method: "POST",
+      url: "/collection/token/",
+      headers: { authorization: "Basic abc", "content-type": "application/json" },
+    });
+    expect(token.statusCode).toBe(200);
+  });
+
+  it("still rejects malformed JSON with 400", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/collection/v1_0/requesttopay",
+      headers: { authorization: "Bearer t", "content-type": "application/json" },
+      payload: "{not json",
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("rejects requests without a bearer token", async () => {
     const res = await app.inject({ method: "GET", url: "/collection/v1_0/account/balance" });
     expect(res.statusCode).toBe(401);

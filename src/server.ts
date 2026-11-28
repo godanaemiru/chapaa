@@ -30,6 +30,16 @@ export function buildServer(overrides: ConfigOverrides = {}, logger = false): Fa
 
   const app = Fastify({ logger, routerOptions: { ignoreTrailingSlash: true } });
 
+  // Real clients often send "Content-Type: application/json" on body-less POSTs (MoMo token, API key); Fastify rejects that by default.
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
+    if (body === "") return done(null, undefined);
+    try {
+      done(null, JSON.parse(body as string));
+    } catch (err) {
+      done(Object.assign(err as Error, { statusCode: 400 }), undefined);
+    }
+  });
+
   app.addHook("onRequest", async (req, reply) => {
     if (req.url.startsWith("/__chapaa")) return;
     const wait = ctx.chaos.latency();
