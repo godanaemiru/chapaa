@@ -33,7 +33,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - id: mobisim
+      - id: chapaa
         uses: ./
         with:
           port: "8099"
@@ -41,32 +41,32 @@ jobs:
       - name: Run an STK Push against the emulator
         shell: bash
         run: |
-          test "${{ steps.mobisim.outputs.url }}" = "$MOBISIM_URL"
-          curl -fsS -u a:b "$MOBISIM_URL/oauth/v1/generate" | grep access_token
-          res=$(curl -fsS -X POST "$MOBISIM_URL/mpesa/stkpush/v1/processrequest" \
+          test "${{ steps.chapaa.outputs.url }}" = "$CHAPAA_URL"
+          curl -fsS -u a:b "$CHAPAA_URL/oauth/v1/generate" | grep access_token
+          res=$(curl -fsS -X POST "$CHAPAA_URL/mpesa/stkpush/v1/processrequest" \
             -H "authorization: Bearer t" -H "content-type: application/json" \
             -d '{"BusinessShortCode":1,"Password":"x","Timestamp":"1","TransactionType":"CustomerPayBillOnline","Amount":10,"PartyA":"254700000000","PartyB":1,"PhoneNumber":"254700000000","CallBackURL":"http://127.0.0.1:9/cb","AccountReference":"r","TransactionDesc":"d"}')
           id=$(echo "$res" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).CheckoutRequestID')
           sleep 1
-          curl -fsS -X POST "$MOBISIM_URL/mpesa/stkpushquery/v1/query" \
+          curl -fsS -X POST "$CHAPAA_URL/mpesa/stkpushquery/v1/query" \
             -H "authorization: Bearer t" -H "content-type: application/json" \
             -d "{\"CheckoutRequestID\":\"$id\"}" | grep '"ResultCode":"0"'
       - name: Emulator log
         if: failure()
         shell: bash
-        run: cat "${{ steps.mobisim.outputs.log-file }}"
+        run: cat "${{ steps.chapaa.outputs.log-file }}"
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t mobisim .
+      - run: docker build -t chapaa .
       - name: Container answers requests
         run: |
-          docker run -d --name mobisim -p 8080:8080 mobisim
+          docker run -d --name chapaa -p 8080:8080 chapaa
           for i in $(seq 1 20); do
-            curl -fsS -o /dev/null http://127.0.0.1:8080/__mobisim/transactions && exit 0
+            curl -fsS -o /dev/null http://127.0.0.1:8080/__chapaa/transactions && exit 0
             sleep 1
           done
-          docker logs mobisim
+          docker logs chapaa
           exit 1

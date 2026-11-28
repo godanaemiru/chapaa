@@ -110,7 +110,7 @@ describe("daraja c2b", () => {
     await waitFor(() => at("/validate").length === 1);
     await new Promise((r) => setTimeout(r, 100));
     expect(at("/confirm")).toHaveLength(0);
-    const txs = (await app.inject({ method: "GET", url: "/__mobisim/transactions" })).json();
+    const txs = (await app.inject({ method: "GET", url: "/__chapaa/transactions" })).json();
     expect(txs[0].state).toBe("failed");
   });
 

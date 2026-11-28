@@ -80,7 +80,7 @@ describe("early_callback", () => {
 
   it("the header works on any phone number", async () => {
     start();
-    await stk("254700000000", { "x-mobisim-scenario": "early_callback" });
+    await stk("254700000000", { "x-chapaa-scenario": "early_callback" });
     expect(events).toEqual(["callback"]);
   });
 
@@ -191,7 +191,7 @@ describe("callback jitter", () => {
 
   it("rejects a negative value at runtime", async () => {
     start();
-    const res = await app.inject({ method: "PUT", url: "/__mobisim/chaos", payload: { callbackJitterMs: -5 } });
+    const res = await app.inject({ method: "PUT", url: "/__chapaa/chaos", payload: { callbackJitterMs: -5 } });
     expect(res.statusCode).toBe(400);
   });
 });

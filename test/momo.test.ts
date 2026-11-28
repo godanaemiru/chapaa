@@ -126,7 +126,7 @@ describe("momo", () => {
 
   it("rejected via header override", async () => {
     const ref = randomUUID();
-    await pay(ref, "46733123450", { "x-mobisim-scenario": "user_cancelled" });
+    await pay(ref, "46733123450", { "x-chapaa-scenario": "user_cancelled" });
     await waitFor(() => received.length === 1);
     expect(received[0]!.body.reason.code).toBe("APPROVAL_REJECTED");
   });

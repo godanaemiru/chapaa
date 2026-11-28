@@ -16,7 +16,7 @@ let open: FastifyInstance[];
 const auth = { authorization: "Bearer t" };
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "mobisim-"));
+  dir = mkdtempSync(join(tmpdir(), "chapaa-"));
   dbPath = join(dir, "state.db");
   open = [];
 });
@@ -46,7 +46,7 @@ async function waitFor(check: () => Promise<boolean> | boolean, ms = 3000) {
 }
 
 const txs = async (app: FastifyInstance) =>
-  (await app.inject({ method: "GET", url: "/__mobisim/transactions" })).json() as any[];
+  (await app.inject({ method: "GET", url: "/__chapaa/transactions" })).json() as any[];
 
 const stk = (app: FastifyInstance, phone = "254700000000") =>
   app.inject({
@@ -185,7 +185,7 @@ describe("sqlite persistence", () => {
   it("reset wipes the database too", async () => {
     const first = launch({ callbackDelayMs: 10 });
     await stk(first);
-    await first.inject({ method: "POST", url: "/__mobisim/reset" });
+    await first.inject({ method: "POST", url: "/__chapaa/reset" });
     await stop(first);
 
     expect(await txs(launch())).toEqual([]);

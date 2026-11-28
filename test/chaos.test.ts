@@ -34,7 +34,7 @@ const stk = (phone: string, headers: Record<string, string> = {}) =>
   });
 
 const scenarios = async () =>
-  ((await app.inject({ method: "GET", url: "/__mobisim/transactions" })).json() as { scenario: string }[]).map(
+  ((await app.inject({ method: "GET", url: "/__chapaa/transactions" })).json() as { scenario: string }[]).map(
     (t) => t.scenario,
   );
 
@@ -52,8 +52,8 @@ describe("chaos", () => {
     make({ chaos: { httpErrorRate: 1 } });
     const res = await token();
     expect(res.statusCode).toBe(503);
-    expect(res.json().errorCode).toBe("mobisim.chaos");
-    expect((await app.inject({ method: "GET", url: "/__mobisim/transactions" })).statusCode).toBe(200);
+    expect(res.json().errorCode).toBe("chapaa.chaos");
+    expect((await app.inject({ method: "GET", url: "/__chapaa/transactions" })).statusCode).toBe(200);
   });
 
   it("adds latency", async () => {
@@ -67,7 +67,7 @@ describe("chaos", () => {
     make({ chaos: { outcomeFailureRate: 1, seed: 1 } });
     await stk("254700000000");
     await stk("254700000001");
-    await stk("254700000000", { "x-mobisim-scenario": "success" });
+    await stk("254700000000", { "x-chapaa-scenario": "success" });
     const found = await scenarios();
     expect(found[2]).not.toBe("success");
     expect(found[1]).toBe("user_cancelled");
@@ -90,7 +90,7 @@ describe("chaos", () => {
 
   it("can be changed at runtime and validates input", async () => {
     make({});
-    const put = (payload: object) => app.inject({ method: "PUT", url: "/__mobisim/chaos", payload });
+    const put = (payload: object) => app.inject({ method: "PUT", url: "/__chapaa/chaos", payload });
 
     expect((await put({ httpErrorRate: 1 })).statusCode).toBe(200);
     expect((await token()).statusCode).toBe(503);
@@ -99,6 +99,6 @@ describe("chaos", () => {
 
     expect((await put({ httpErrorRate: 2 })).statusCode).toBe(400);
     expect((await put({ latencyMs: { min: 10, max: 5 } })).statusCode).toBe(400);
-    expect((await app.inject({ method: "GET", url: "/__mobisim/chaos" })).json().httpErrorRate).toBe(0);
+    expect((await app.inject({ method: "GET", url: "/__chapaa/chaos" })).json().httpErrorRate).toBe(0);
   });
 });

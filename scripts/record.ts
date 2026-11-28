@@ -1,6 +1,6 @@
 /**
  * Records responses from the real Daraja / MTN MoMo sandboxes into contracts/recorded/*.json.
- * The contract tests then compare mobisim against those recordings instead of the documentation fixtures.
+ * The contract tests then compare chapaa against those recordings instead of the documentation fixtures.
  *
  *   npx tsx scripts/record.ts daraja
  *   npx tsx scripts/record.ts momo
@@ -115,7 +115,7 @@ async function recordDaraja() {
     PartyB: shortCode,
     PhoneNumber: phone,
     CallBackURL: callbackUrl ?? "https://example.com/callback",
-    AccountReference: "mobisim",
+    AccountReference: "chapaa",
     TransactionDesc: "contract",
   });
   save("daraja.stk.push.response", push.status, push.body);

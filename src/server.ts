@@ -31,11 +31,11 @@ export function buildServer(overrides: ConfigOverrides = {}, logger = false): Fa
   const app = Fastify({ logger, routerOptions: { ignoreTrailingSlash: true } });
 
   app.addHook("onRequest", async (req, reply) => {
-    if (req.url.startsWith("/__mobisim")) return;
+    if (req.url.startsWith("/__chapaa")) return;
     const wait = ctx.chaos.latency();
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     if (ctx.chaos.httpError()) {
-      return reply.code(503).send({ errorCode: "mobisim.chaos", errorMessage: "Injected failure (chaos mode)" });
+      return reply.code(503).send({ errorCode: "chapaa.chaos", errorMessage: "Injected failure (chaos mode)" });
     }
   });
 
