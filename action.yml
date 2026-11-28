@@ -9,7 +9,7 @@ inputs:
   package:
     description: >-
       What to install. "local" (default) builds the chapaa source shipped with this action.
-      Any other value is passed to `npm install -g`, e.g. `chapaa@0.2.3`.
+      Any other value is passed to `npm install -g`, e.g. `chapaa@0.2.4`.
     default: local
   node-version:
     description: Node.js version. SQLite persistence needs 22.13 or newer.

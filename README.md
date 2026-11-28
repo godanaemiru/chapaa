@@ -55,7 +55,7 @@ Run the emulator in CI next to your tests. It works on Linux, macOS and Windows 
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: godanaemiru/chapaa@v0.2.3
+  - uses: godanaemiru/chapaa@v0.2.4
     id: chapaa
     with:
       callback-delay-ms: 200
