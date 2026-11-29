@@ -1,0 +1,16 @@
+{
+  "id": "momo.callback.successful",
+  "source": "sandbox",
+  "body": {
+    "financialTransactionId": "417382967",
+    "externalId": "contract-1",
+    "amount": "10",
+    "currency": "EUR",
+    "payer": {
+      "partyIdType": "MSISDN",
+      "partyId": "46733123499"
+    },
+    "payeeNote": "contract",
+    "status": "SUCCESSFUL"
+  }
+}
