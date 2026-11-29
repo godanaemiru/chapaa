@@ -4,6 +4,8 @@
 
 A local emulator for African mobile-money APIs. Point your existing M-Pesa (Daraja) code at `localhost` and get realistic callbacks and failures. No KYC, no sandbox credentials, no internet.
 
+![jaribio answering STK Push requests: success, a cancelled payment and insufficient funds, each with its callback](docs/assets/demo.gif)
+
 **Website and live demo: <https://godanaemiru.github.io/jaribio/>**: press a test phone number and see the exact callback jaribio sends.
 
 > **Alpha.** Most response shapes were observed on the real Daraja and MTN MoMo sandboxes (23 of 35 contract fixtures); 8 follow the Daraja v3 docs and 4 are from memory and unconfirmed (MoMo Disbursement and the Daraja Account Balance result). Treat a passing test against jaribio as "matches what we recorded", and still test against the real sandbox before going live. See [Contract tests](#contract-tests) for exactly what is verified, and issues and recorded fixtures are very welcome.
