@@ -19,7 +19,7 @@ async function waitFor(check: () => Promise<boolean> | boolean, ms = 2000) {
 }
 
 const attempts = async () => {
-  const txs = (await app.inject({ method: "GET", url: "/__chapaa/transactions" })).json();
+  const txs = (await app.inject({ method: "GET", url: "/__jaribio/transactions" })).json();
   return (txs[0]?.attempts ?? []) as { status?: number; number: number }[];
 };
 

@@ -1,8 +1,8 @@
 // For Daraja client libraries that hard-code sandbox.safaricom.co.ke and have no base-URL option.
-// Preload this file and every request to the Safaricom hosts goes to a local chapaa over plain http:
+// Preload this file and every request to the Safaricom hosts goes to a local jaribio over plain http:
 //
-//   npx chapaa                                            (in one terminal, listens on 8080)
-//   REDIRECT_PORT=8080 node -r ./redirect-sandbox-to-chapaa.cjs your-app.js
+//   npx jaribio                                            (in one terminal, listens on 8080)
+//   REDIRECT_PORT=8080 node -r ./redirect-sandbox-to-jaribio.cjs your-app.js
 //
 // It patches https.request and fetch. Libraries that use another HTTP stack may need a different hook.
 // Set REDIRECT_QUIET=1 to hide the log lines. This is for tests only: never preload it in production.

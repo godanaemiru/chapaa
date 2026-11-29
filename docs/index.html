@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>chapaa: run M-Pesa and MTN MoMo on your own machine</title>
-  <meta name="description" content="chapaa is a local emulator for the M-Pesa Daraja and MTN MoMo APIs. Point your client at it, and make payments fail, time out or call back twice on purpose.">
-  <meta property="og:title" content="chapaa: run M-Pesa and MTN MoMo on your own machine">
+  <title>jaribio: run M-Pesa and MTN MoMo on your own machine</title>
+  <meta name="description" content="jaribio is a local emulator for the M-Pesa Daraja and MTN MoMo APIs. Point your client at it, and make payments fail, time out or call back twice on purpose.">
+  <meta property="og:title" content="jaribio: run M-Pesa and MTN MoMo on your own machine">
   <meta property="og:description" content="A local emulator for the Daraja and MoMo APIs, with scripted failures and misbehaving callbacks.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#edf1f5">
@@ -16,28 +16,28 @@
 <body>
   <div class="wrap bar">
     <nav aria-label="Project links">
-      <a href="https://github.com/godanaemiru/chapaa">GitHub</a>
-      <a href="https://www.npmjs.com/package/chapaa">npm</a>
-      <a href="https://github.com/godanaemiru/chapaa#readme">Full reference</a>
+      <a href="https://github.com/godanaemiru/jaribio">GitHub</a>
+      <a href="https://www.npmjs.com/package/jaribio">npm</a>
+      <a href="https://github.com/godanaemiru/jaribio#readme">Full reference</a>
     </nav>
   </div>
 
   <header class="wrap hero" id="top">
-    <h1 class="wordmark">chapaa</h1>
+    <h1 class="wordmark">jaribio</h1>
     <div class="hero-text">
       <a class="flag" href="#checked">Alpha: 23 of 35 fixtures recorded from real sandboxes</a>
       <p class="lede">Run M-Pesa and MTN MoMo on your own machine.</p>
-      <p>chapaa pretends to be the Daraja and MoMo APIs. Point your existing code at it, then make payments fail, time out, or call back twice, as many times as you like, without a sandbox account or an internet connection.</p>
+      <p>jaribio pretends to be the Daraja and MoMo APIs. Point your existing code at it, then make payments fail, time out, or call back twice, as many times as you like, without a sandbox account or an internet connection.</p>
       <div class="run">
-        <code>npx chapaa</code>
+        <code>npx jaribio</code>
         <button type="button" id="copy">Copy</button>
       </div>
-      <p class="meaning">chapaa is Swahili street slang for coins and small change.</p>
+      <p class="meaning">jaribio is Swahili street slang for coins and small change.</p>
     </div>
 
     <section class="till" aria-labelledby="till-title">
       <h2 id="till-title">Press a number</h2>
-      <p>chapaa picks the outcome from the customer's phone number. Choose one to see what your server would receive.</p>
+      <p>jaribio picks the outcome from the customer's phone number. Choose one to see what your server would receive.</p>
       <ul class="keys" id="keys" aria-label="Test phone numbers"></ul>
       <div class="receipt" id="receipt" aria-live="polite"></div>
     </section>
@@ -48,11 +48,11 @@
       <div class="wrap">
         <h2>Point your code at it</h2>
         <div class="body">
-          <p>Start chapaa. It needs Node.js 20 or newer.</p>
-<pre>npx chapaa
+          <p>Start jaribio. It needs Node.js 20 or newer.</p>
+<pre>npx jaribio
 <span class="c"># listening on http://localhost:8080</span>
-<span class="c"># inspector:  http://localhost:8080/__chapaa/</span></pre>
-          <p>Then change the host your code calls, from <code>https://sandbox.safaricom.co.ke</code> to <code>http://localhost:8080</code>. Paths, headers and bodies stay the same. chapaa accepts any bearer token, so you can skip the OAuth call while you experiment.</p>
+<span class="c"># inspector:  http://localhost:8080/__jaribio/</span></pre>
+          <p>Then change the host your code calls, from <code>https://sandbox.safaricom.co.ke</code> to <code>http://localhost:8080</code>. Paths, headers and bodies stay the same. jaribio accepts any bearer token, so you can skip the OAuth call while you experiment.</p>
 <pre>curl -X POST http://localhost:8080/mpesa/stkpush/v1/processrequest \
   -H "Authorization: Bearer any-token" -H "Content-Type: application/json" \
   -d '{"BusinessShortCode":174379,"Password":"...","Timestamp":"20261128120000",
@@ -65,7 +65,7 @@
 <span class="c">#  "ResponseCode":"0","ResponseDescription":"Success. Request accepted for processing", ...}</span></pre>
           <p>Two seconds later your callback URL receives the payment result, as the receipt above shows. The inspector lists every transaction and every callback attempt, and can resend a callback.</p>
           <h3>If your client library hard-codes the Safaricom host</h3>
-          <p>Of the four Daraja libraries we tried (<code>mpesa-api</code>, <code>@kepas/daraja-js</code>, <code>daraja.js</code> and <code>daraja-sdk-ts</code>), none lets you change the base URL. In our tests we redirected their requests with a small preload script, <a href="https://github.com/godanaemiru/chapaa/blob/main/examples/redirect-sandbox-to-chapaa.cjs">included in the repo</a>. It is for tests only.</p>
+          <p>Of the four Daraja libraries we tried (<code>mpesa-api</code>, <code>@kepas/daraja-js</code>, <code>daraja.js</code> and <code>daraja-sdk-ts</code>), none lets you change the base URL. In our tests we redirected their requests with a small preload script, <a href="https://github.com/godanaemiru/jaribio/blob/main/examples/redirect-sandbox-to-jaribio.cjs">included in the repo</a>. It is for tests only.</p>
         </div>
       </div>
     </section>
@@ -98,7 +98,7 @@
               </ul>
             </div>
           </div>
-          <p>State lives in memory by default. Set <code>CHAPAA_DB=./chapaa.db</code> to keep transactions and registrations in a SQLite file across restarts (needs Node.js 22.13 or newer).</p>
+          <p>State lives in memory by default. Set <code>JARIBIO_DB=./jaribio.db</code> to keep transactions and registrations in a SQLite file across restarts (needs Node.js 22.13 or newer).</p>
         </div>
       </div>
     </section>
@@ -119,7 +119,7 @@
               <tr><td class="num">254700000006</td><td class="num">46733123456</td><td>The callback arrives before your API call returns.</td></tr>
             </tbody>
           </table>
-          <p>To force an outcome on any number, send the header <code>X-Chapaa-Scenario</code> with one of <code>success</code>, <code>user_cancelled</code>, <code>insufficient_funds</code>, <code>timeout</code>, <code>duplicate_callback</code>, <code>delayed_callback</code> or <code>early_callback</code>.</p>
+          <p>To force an outcome on any number, send the header <code>X-Jaribio-Scenario</code> with one of <code>success</code>, <code>user_cancelled</code>, <code>insufficient_funds</code>, <code>timeout</code>, <code>duplicate_callback</code>, <code>delayed_callback</code> or <code>early_callback</code>.</p>
         </div>
       </div>
     </section>
@@ -128,15 +128,15 @@
       <div class="wrap">
         <h2>Callbacks that misbehave</h2>
         <div class="body">
-          <p>Most payment bugs hide in the callback. chapaa lets you produce the awkward cases on demand.</p>
+          <p>Most payment bugs hide in the callback. jaribio lets you produce the awkward cases on demand.</p>
           <h3>Early callbacks</h3>
           <p>The <code>early_callback</code> scenario delivers the callback before it answers your API call. That finds code that saves the transaction ID only after the response comes back.</p>
           <h3>Duplicates and delays</h3>
           <p>Callbacks that arrive twice, or long after the status query says paid, show whether your handler is safe to run more than once.</p>
           <h3>Out-of-order callbacks</h3>
-          <p>Set <code>CHAPAA_CHAOS_CALLBACK_JITTER_MS=500</code> and each callback is delayed by a random amount, so payments started together finish in a different order.</p>
+          <p>Set <code>JARIBIO_CHAOS_CALLBACK_JITTER_MS=500</code> and each callback is delayed by a random amount, so payments started together finish in a different order.</p>
           <h3>Retries</h3>
-          <p>chapaa sends each callback once by default. MTN's documentation says MoMo does the same, with no retry. To test a receiver that is sometimes down, set <code>CHAPAA_RETRY_MAX_ATTEMPTS=3</code> and chapaa retries with backoff, recording every attempt in the inspector.</p>
+          <p>jaribio sends each callback once by default. MTN's documentation says MoMo does the same, with no retry. To test a receiver that is sometimes down, set <code>JARIBIO_RETRY_MAX_ATTEMPTS=3</code> and jaribio retries with backoff, recording every attempt in the inspector.</p>
         </div>
       </div>
     </section>
@@ -146,12 +146,12 @@
         <h2>Chaos on demand</h2>
         <div class="body">
           <p>Random faults are off until you turn them on. A seed makes them repeatable, so a failure you see in CI can be replayed.</p>
-<pre>CHAPAA_CHAOS_HTTP_ERROR_RATE=0.1       <span class="c"># 10% of API calls get a 503</span>
-CHAPAA_CHAOS_LATENCY_MS=200-1500       <span class="c"># every call takes 200 to 1500 ms longer</span>
-CHAPAA_CHAOS_OUTCOME_FAILURE_RATE=0.2  <span class="c"># 20% of unscripted payments fail at random</span>
-CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failures</span></pre>
-          <p>Change them while chapaa runs, for example from a single test:</p>
-<pre>curl -X PUT http://localhost:8080/__chapaa/chaos \
+<pre>JARIBIO_CHAOS_HTTP_ERROR_RATE=0.1       <span class="c"># 10% of API calls get a 503</span>
+JARIBIO_CHAOS_LATENCY_MS=200-1500       <span class="c"># every call takes 200 to 1500 ms longer</span>
+JARIBIO_CHAOS_OUTCOME_FAILURE_RATE=0.2  <span class="c"># 20% of unscripted payments fail at random</span>
+JARIBIO_CHAOS_SEED=42                   <span class="c"># same seed, same failures</span></pre>
+          <p>Change them while jaribio runs, for example from a single test:</p>
+<pre>curl -X PUT http://localhost:8080/__jaribio/chaos \
   -H "Content-Type: application/json" -d '{"httpErrorRate":1}'</pre>
           <p>Scripted outcomes, such as a test number or the scenario header, are never overridden by chaos.</p>
         </div>
@@ -162,15 +162,15 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
       <div class="wrap">
         <h2>In CI</h2>
         <div class="body">
-          <p>The GitHub Action starts chapaa before your tests and works on Linux, macOS and Windows runners.</p>
+          <p>The GitHub Action starts jaribio before your tests and works on Linux, macOS and Windows runners.</p>
 <pre>steps:
   - uses: actions/checkout@v4
-  - uses: godanaemiru/chapaa@v0.2.9
-    id: chapaa
+  - uses: godanaemiru/jaribio@v0.3.0
+    id: jaribio
   - run: npm test
     env:
-      DARAJA_BASE_URL: ${{ steps.chapaa.outputs.url }}</pre>
-          <p>The URL is also exported to every later step as <code>CHAPAA_URL</code>. Call <code>POST $CHAPAA_URL/__chapaa/reset</code> between test files to start each one clean.</p>
+      DARAJA_BASE_URL: ${{ steps.jaribio.outputs.url }}</pre>
+          <p>The URL is also exported to every later step as <code>JARIBIO_URL</code>. Call <code>POST $JARIBIO_URL/__jaribio/reset</code> between test files to start each one clean.</p>
         </div>
       </div>
     </section>
@@ -180,12 +180,12 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
         <h2>What is checked, and what isn't</h2>
         <div class="body">
           <div class="honest">
-            <p><strong>chapaa is alpha.</strong> Most response shapes were recorded from the real sandboxes, but not all, so a passing test against chapaa means it matches what we recorded. It does not guarantee what Safaricom or MTN return in every case.</p>
+            <p><strong>jaribio is alpha.</strong> Most response shapes were recorded from the real sandboxes, but not all, so a passing test against jaribio means it matches what we recorded. It does not guarantee what Safaricom or MTN return in every case.</p>
           </div>
           <p>What we have done:</p>
           <ul>
             <li>103 automated tests pass on Ubuntu and Windows with Node 22 and 24, and the GitHub Action is smoke-tested on macOS too.</li>
-            <li>Four real Daraja client libraries run their whole flow through chapaa, and their own callback parsers read what chapaa sends.</li>
+            <li>Four real Daraja client libraries run their whole flow through jaribio, and their own callback parsers read what jaribio sends.</li>
             <li>Of 35 response and callback shapes in the contract suite, 23 were observed on the real sandboxes: 14 on Daraja (OAuth, STK Push, the STK query pending and settled, a real STK callback, C2B simulate, B2C, Account Balance, Reversal, a failed B2C result, a failed reversal and three error responses) and 9 on MTN MoMo (API user, key and token, a payment request, a duplicate-reference error, and the status and callback of both a failed and a successful payment). 8 follow the Daraja docs (read through a third-party mirror), and 4 are written from memory: MoMo Disbursements and balance, and Daraja's balance result.</li>
           </ul>
           <p>Where it is known to be more forgiving than the real APIs:</p>
@@ -194,7 +194,7 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
             <li>It lets you register C2B URLs again; Daraja refuses if they are already registered.</li>
             <li>It accepts any callback URL; MoMo requires a registered hostname.</li>
           </ul>
-          <p>The full list, and how to record real responses with your own sandbox credentials, is in the <a href="https://github.com/godanaemiru/chapaa#contract-tests">contract tests section</a> of the README. Recorded fixtures and bug reports are very welcome.</p>
+          <p>The full list, and how to record real responses with your own sandbox credentials, is in the <a href="https://github.com/godanaemiru/jaribio#contract-tests">contract tests section</a> of the README. Recorded fixtures and bug reports are very welcome.</p>
         </div>
       </div>
     </section>
@@ -202,7 +202,7 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
 
   <footer>
     <div class="wrap">
-      <p>chapaa is open source under the MIT license. <a href="https://github.com/godanaemiru/chapaa">Source and issues</a>, <a href="https://www.npmjs.com/package/chapaa">npm package</a>.</p>
+      <p>jaribio is open source under the MIT license. <a href="https://github.com/godanaemiru/jaribio">Source and issues</a>, <a href="https://www.npmjs.com/package/jaribio">npm package</a>.</p>
       <p>Not affiliated with or endorsed by Safaricom or MTN. M-Pesa, Daraja and MoMo are used only to describe API compatibility.</p>
     </div>
   </footer>

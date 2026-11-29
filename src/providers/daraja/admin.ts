@@ -132,7 +132,7 @@ export function registerAdmin(app: FastifyInstance, ctx: ProviderContext) {
         { Key: "OriginalTransactionID", Value: original.receipt ?? "" },
         { Key: "Charge", Value: 0 },
         { Key: "CreditPartyPublicName", Value: `${original.phone} - John Doe` },
-        { Key: "DebitPartyPublicName", Value: "600000 - Chapaa Shortcode" },
+        { Key: "DebitPartyPublicName", Value: "600000 - Jaribio Shortcode" },
       ]);
     });
     return accepted(ids);

@@ -20,7 +20,7 @@ describe("strict auth: Daraja", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("rejects a token chapaa never issued with 404.001.03", async () => {
+  it("rejects a token jaribio never issued with 404.001.03", async () => {
     app = buildServer({ auth: { strict: true } });
     const res = await app.inject({ method: "POST", url: "/mpesa/stkpush/v1/processrequest", headers: { authorization: "Bearer nope" }, payload: stk });
     expect(res.statusCode).toBe(404);
@@ -91,5 +91,17 @@ describe("strict auth: MoMo", () => {
     });
     expect((await pay("forged")).statusCode).toBe(401);
     expect((await pay(ok.json().access_token)).statusCode).toBe(202);
+  });
+});
+
+describe("legacy names from the chapaa era", () => {
+  it("still honours the X-Chapaa-Scenario header", async () => {
+    app = buildServer({ callbackDelayMs: 10_000 });
+    const res = await app.inject({
+      method: "POST", url: "/mpesa/stkpush/v1/processrequest",
+      headers: { authorization: "Bearer t", "x-chapaa-scenario": "nonsense" }, payload: stk,
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().errorMessage).toContain("Unknown scenario");
   });
 });

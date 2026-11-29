@@ -1,6 +1,6 @@
-name: chapaa
+name: jaribio
 description: Start a local emulator for M-Pesa Daraja and MTN MoMo so your tests can run against realistic callbacks and failures.
-author: chapaa contributors
+author: jaribio contributors
 branding:
   icon: server
   color: green
@@ -8,8 +8,8 @@ branding:
 inputs:
   package:
     description: >-
-      What to install. "local" (default) builds the chapaa source shipped with this action.
-      Any other value is passed to `npm install -g`, e.g. `chapaa@0.2.7`.
+      What to install. "local" (default) builds the jaribio source shipped with this action.
+      Any other value is passed to `npm install -g`, e.g. `jaribio@0.2.7`.
     default: local
   node-version:
     description: Node.js version. SQLite persistence needs 22.13 or newer.
@@ -18,7 +18,7 @@ inputs:
     description: Port to listen on.
     default: "8080"
   wait-timeout:
-    description: Seconds to wait for chapaa to become ready.
+    description: Seconds to wait for jaribio to become ready.
     default: "30"
   db:
     description: SQLite file path to persist state across restarts. Empty keeps everything in memory.
@@ -72,7 +72,7 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Install chapaa
+    - name: Install jaribio
       shell: bash
       env:
         IN_PACKAGE: ${{ inputs.package }}
@@ -86,7 +86,7 @@ runs:
           npm install -g "$IN_PACKAGE"
         fi
 
-    - name: Start chapaa
+    - name: Start jaribio
       id: start
       shell: bash
       env:

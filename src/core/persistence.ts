@@ -19,7 +19,7 @@ export class Persistence {
     const { user_version: version } = this.db.prepare("PRAGMA user_version").get() as { user_version: number };
     if (version > SCHEMA_VERSION) {
       this.db.close();
-      throw new Error(`Database schema version ${version} is newer than this chapaa supports (${SCHEMA_VERSION}).`);
+      throw new Error(`Database schema version ${version} is newer than this jaribio supports (${SCHEMA_VERSION}).`);
     }
 
     this.db.exec(`

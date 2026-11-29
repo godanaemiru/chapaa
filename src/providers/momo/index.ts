@@ -130,7 +130,7 @@ function registerProduct(
     if (!header(req, "x-target-environment")) {
       return apiError(reply, 400, "MISSING_TARGET_ENVIRONMENT", "X-Target-Environment header is required.");
     }
-    const scenarioHeader = header(req, "x-chapaa-scenario");
+    const scenarioHeader = header(req, "x-jaribio-scenario") ?? header(req, "x-chapaa-scenario");
     if (scenarioHeader && !isScenario(scenarioHeader)) {
       return apiError(reply, 400, "UNKNOWN_SCENARIO", `Unknown scenario: ${scenarioHeader}`);
     }

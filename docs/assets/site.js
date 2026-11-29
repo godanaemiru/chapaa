@@ -1,5 +1,5 @@
 (function () {
-  var data = window.CHAPAA_DEMO || [];
+  var data = window.JARIBIO_DEMO || [];
 
   var LABEL = {
     success: "Payment succeeds",
@@ -12,10 +12,10 @@
   };
 
   var PUSH = "POST /mpesa/stkpush/v1/processrequest";
-  var ANSWER = "chapaa answers 200, ResponseCode \"0\"";
+  var ANSWER = "jaribio answers 200, ResponseCode \"0\"";
 
   function timeline(s) {
-    var cb = "chapaa POSTs the result to your CallBackURL";
+    var cb = "jaribio POSTs the result to your CallBackURL";
     switch (s.scenario) {
       case "timeout":
         return [["0 ms", PUSH], ["0 ms", ANSWER], ["never", "no callback is sent"]];
@@ -24,7 +24,7 @@
       case "delayed_callback":
         return [["0 ms", PUSH], ["0 ms", ANSWER], ["+90 s", cb]];
       case "early_callback":
-        return [["0 ms", PUSH], ["0 ms", "chapaa POSTs the result to your CallBackURL"], ["then", "chapaa answers 200, ResponseCode \"0\""]];
+        return [["0 ms", PUSH], ["0 ms", "jaribio POSTs the result to your CallBackURL"], ["then", "jaribio answers 200, ResponseCode \"0\""]];
       default:
         return [["0 ms", PUSH], ["0 ms", ANSWER], ["+2 s", cb]];
     }
@@ -44,7 +44,7 @@
 
   function renderReceipt(box, s, animate) {
     box.replaceChildren();
-    box.appendChild(el("h3", null, "chapaa"));
+    box.appendChild(el("h3", null, "jaribio"));
     box.appendChild(el("p", "sub", "STK Push to " + s.phone));
     box.appendChild(el("hr"));
 
@@ -69,7 +69,7 @@
       box.appendChild(pre);
     }
 
-    box.appendChild(el("p", "foot", "Real output from a chapaa run, shown at default timings."));
+    box.appendChild(el("p", "foot", "Real output from a jaribio run, shown at default timings."));
 
     box.classList.remove("printing");
     if (animate) {
@@ -106,7 +106,7 @@
   var copy = document.getElementById("copy");
   if (copy && navigator.clipboard) {
     copy.addEventListener("click", function () {
-      navigator.clipboard.writeText("npx chapaa").then(function () {
+      navigator.clipboard.writeText("npx jaribio").then(function () {
         copy.textContent = "Copied";
         setTimeout(function () { copy.textContent = "Copy"; }, 1600);
       });

@@ -144,7 +144,7 @@ describe("daraja", () => {
     await app.inject({
       method: "POST",
       url: "/mpesa/stkpush/v1/processrequest",
-      headers: { ...auth, "x-chapaa-scenario": "insufficient_funds" },
+      headers: { ...auth, "x-jaribio-scenario": "insufficient_funds" },
       payload: stkBody("254700000000"),
     });
     await waitFor(() => received.length === 1);
@@ -189,7 +189,7 @@ describe("daraja", () => {
     const res = await app.inject({
       method: "POST",
       url: "/mpesa/stkpush/v1/processrequest",
-      headers: { ...auth, "x-chapaa-scenario": "nope" },
+      headers: { ...auth, "x-jaribio-scenario": "nope" },
       payload: stkBody("254700000000"),
     });
     expect(res.statusCode).toBe(400);
@@ -202,8 +202,8 @@ describe("daraja", () => {
       headers: auth,
       payload: stkBody("254700000000"),
     });
-    await app.inject({ method: "POST", url: "/__chapaa/reset" });
-    const list = await app.inject({ method: "GET", url: "/__chapaa/transactions" });
+    await app.inject({ method: "POST", url: "/__jaribio/reset" });
+    const list = await app.inject({ method: "GET", url: "/__jaribio/transactions" });
     expect(list.json()).toEqual([]);
   });
 });

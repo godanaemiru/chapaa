@@ -30,10 +30,10 @@ export function scenarioFor(
   reply: FastifyReply,
   phone: string,
 ): Scenario | undefined {
-  const raw = req.headers["x-chapaa-scenario"];
+  const raw = req.headers["x-jaribio-scenario"] ?? req.headers["x-chapaa-scenario"];
   const override = Array.isArray(raw) ? raw[0] : raw;
   if (override && !isScenario(override)) {
-    apiError(reply, 400, "chapaa.unknown_scenario", `Unknown scenario: ${override}`);
+    apiError(reply, 400, "jaribio.unknown_scenario", `Unknown scenario: ${override}`);
     return undefined;
   }
   return ctx.chaos.resolve(phone, override);

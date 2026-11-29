@@ -31,7 +31,7 @@ export class Store {
       try {
         this.flush();
       } catch (err) {
-        console.error("chapaa: failed to persist state", err);
+        console.error("jaribio: failed to persist state", err);
       }
     }, flushMs);
     this.timer.unref();
@@ -135,6 +135,6 @@ export class Store {
   private interrupt(tx: Transaction): void {
     tx.state = "timeout";
     if (tx.provider === "daraja") tx.resultCode = 1037;
-    tx.resultDesc = "Interrupted: chapaa restarted before this transaction settled";
+    tx.resultDesc = "Interrupted: jaribio restarted before this transaction settled";
   }
 }

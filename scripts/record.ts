@@ -1,6 +1,6 @@
 /**
  * Records responses from the real Daraja / MTN MoMo sandboxes into contracts/recorded/*.json.
- * The contract tests then compare chapaa against those recordings instead of the documentation fixtures.
+ * The contract tests then compare jaribio against those recordings instead of the documentation fixtures.
  *
  *   npx tsx scripts/record.ts daraja
  *   npx tsx scripts/record.ts momo
@@ -177,7 +177,7 @@ async function recordDaraja() {
       PartyB: shortCode,
       PhoneNumber: phone,
       CallBackURL: hook("/stk"),
-      AccountReference: "chapaa",
+      AccountReference: "jaribio",
       TransactionDesc: "contract",
     });
     save("daraja.stk.push.response", push.status, push.body);
@@ -232,7 +232,7 @@ async function recordDaraja() {
       CommandID: "CustomerPayBillOnline",
       Amount: 1,
       Msisdn: Number(phone),
-      BillRefNumber: "chapaa",
+      BillRefNumber: "jaribio",
     });
     save("daraja.c2b.simulate.response", simulate.status, simulate.body);
 

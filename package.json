@@ -1,15 +1,15 @@
 {
-  "name": "chapaa",
-  "version": "0.2.9",
+  "name": "jaribio",
+  "version": "0.3.0",
   "description": "Local emulator for African mobile-money APIs (M-Pesa Daraja, MTN MoMo). Realistic callbacks and failures, no KYC.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/godanaemiru/chapaa.git"
+    "url": "git+https://github.com/godanaemiru/jaribio.git"
   },
   "bin": {
-    "chapaa": "dist/index.js"
+    "jaribio": "dist/index.js"
   },
   "files": [
     "dist"
