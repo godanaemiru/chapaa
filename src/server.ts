@@ -40,6 +40,9 @@ export function buildServer(overrides: ConfigOverrides = {}, logger = false): Fa
     }
   });
 
+  // Some SDKs send "application/x-www-form-urlencoded" on body-less POSTs (MoMo token/API key); the real API accepts it.
+  app.addContentTypeParser("*", { parseAs: "string" }, (_req, body, done) => done(null, undefined));
+
   app.addHook("onRequest", async (req, reply) => {
     if (req.url.startsWith("/__chapaa")) return;
     const wait = ctx.chaos.latency();

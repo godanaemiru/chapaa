@@ -107,6 +107,22 @@ describe("momo", () => {
     expect(token.statusCode).toBe(200);
   });
 
+  it("accepts a form-encoded content type on body-less POSTs", async () => {
+    const id = randomUUID();
+    await app.inject({ method: "POST", url: "/v1_0/apiuser", headers: { "x-reference-id": id, "content-type": "application/json" }, payload: JSON.stringify({ providerCallbackHost: "example.com" }) });
+    const form = { "content-type": "application/x-www-form-urlencoded" };
+    const key = await app.inject({ method: "POST", url: `/v1_0/apiuser/${id}/apikey`, headers: form });
+    expect(key.statusCode).toBe(201);
+    const token = await app.inject({ method: "POST", url: "/collection/token/", headers: { authorization: "Basic abc", ...form } });
+    expect(token.statusCode).toBe(200);
+  });
+
+  it("reports an account holder as active", async () => {
+    const res = await app.inject({ method: "GET", url: "/collection/v1_0/accountholder/MSISDN/46733123499/active", headers: { authorization: "Bearer t" } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ result: true });
+  });
+
   it("still rejects malformed JSON with 400", async () => {
     const res = await app.inject({
       method: "POST",

@@ -150,6 +150,8 @@ function registerProduct(app: FastifyInstance, ctx: ProviderContext, product: Pr
     },
   );
 
+  app.get(`/${product}/v1_0/accountholder/:type/:id/active`, { onRequest: guard }, async () => ({ result: true }));
+
   app.get(`/${product}/v1_0/account/balance`, { onRequest: guard }, async () => ({
     availableBalance: "1000",
     currency: "EUR",
