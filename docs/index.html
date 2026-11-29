@@ -94,7 +94,7 @@
                 <li>Collections: request to pay and its status</li>
                 <li>Disbursements: transfer and its status</li>
                 <li>Account balance</li>
-                <li>Callbacks as <code>PUT</code> to <code>X-Callback-Url</code></li>
+                <li>Callbacks as <code>POST</code> to <code>X-Callback-Url</code></li>
               </ul>
             </div>
           </div>
@@ -186,7 +186,7 @@ CHAPAA_CHAOS_SEED=42                   <span class="c"># same seed, same failure
           <ul>
             <li>103 automated tests pass on Ubuntu and Windows with Node 22 and 24, and the GitHub Action is smoke-tested on macOS too.</li>
             <li>Four real Daraja client libraries run their whole flow through chapaa, and their own callback parsers read what chapaa sends.</li>
-            <li>Of 34 response and callback shapes in the contract suite, 13 were observed on the real Daraja sandbox (OAuth, STK Push, the STK query pending and settled, a real STK callback, C2B simulate, B2C, Account Balance, a failed B2C result, a failed reversal and three error responses), 9 follow the Daraja docs (read through a third-party mirror), and 12 are written from memory. All the MoMo ones are in that last group.</li>
+            <li>Of 35 response and callback shapes in the contract suite, 21 were observed on the real sandboxes: 14 on Daraja (OAuth, STK Push, the STK query pending and settled, a real STK callback, C2B simulate, B2C, Account Balance, Reversal, a failed B2C result, a failed reversal and three error responses) and 7 on MTN MoMo (API user, key and token, a payment request, a duplicate-reference error, a failed payment's status and its callback). 8 follow the Daraja docs (read through a third-party mirror), and 6 are written from memory: MoMo's successful payment and its callback, Disbursements and the balance.</li>
           </ul>
           <p>Where it is known to be more forgiving than the real APIs:</p>
           <ul>

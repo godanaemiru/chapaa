@@ -38,10 +38,10 @@
       "payerMessage": "x",
       "payeeNote": "x",
       "status": "FAILED",
-      "reason": { "code": "NOT_ENOUGH_FUNDS", "message": "x" }
+      "reason": "INTERNAL_PROCESSING_ERROR"
     },
     "optional": ["payerMessage", "payeeNote"],
-    "exact": { "status": "FAILED", "reason.code": "NOT_ENOUGH_FUNDS" }
+    "exact": { "status": "FAILED", "reason": "NOT_ENOUGH_FUNDS" }
   },
   {
     "id": "momo.transfer.status.successful",
@@ -68,13 +68,27 @@
       "currency": "EUR",
       "externalId": "x",
       "payer": { "partyIdType": "MSISDN", "partyId": "46733123450" },
-      "payerMessage": "x",
       "payeeNote": "x",
       "status": "SUCCESSFUL",
       "financialTransactionId": "x"
     },
-    "optional": ["payerMessage", "payeeNote"],
+    "optional": ["payeeNote"],
     "exact": { "status": "SUCCESSFUL" }
+  },
+  {
+    "id": "momo.callback.failed",
+    "source": "sandbox",
+    "body": {
+      "externalId": "contract-1",
+      "amount": "10",
+      "currency": "EUR",
+      "payer": { "partyIdType": "MSISDN", "partyId": "46733123450" },
+      "payeeNote": "contract",
+      "status": "FAILED",
+      "reason": "INTERNAL_PROCESSING_ERROR"
+    },
+    "optional": ["payeeNote"],
+    "exact": { "status": "FAILED", "reason": "NOT_ENOUGH_FUNDS" }
   },
   {
     "id": "momo.balance",

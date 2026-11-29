@@ -1,0 +1,16 @@
+{
+  "id": "momo.callback.failed",
+  "source": "sandbox",
+  "body": {
+    "externalId": "contract-1",
+    "amount": "10",
+    "currency": "EUR",
+    "payer": {
+      "partyIdType": "MSISDN",
+      "partyId": "46733123450"
+    },
+    "payeeNote": "contract",
+    "status": "FAILED",
+    "reason": "INTERNAL_PROCESSING_ERROR"
+  }
+}

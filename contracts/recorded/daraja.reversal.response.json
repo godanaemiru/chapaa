@@ -1,0 +1,11 @@
+{
+  "id": "daraja.reversal.response",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "OriginatorConversationID": "8f38-49f8-9be4-b87d691148b43154520",
+    "ConversationID": "AG_20261129_010010360nklhgjf7ehn",
+    "ResponseCode": "0",
+    "ResponseDescription": "Accept the service request successfully."
+  }
+}

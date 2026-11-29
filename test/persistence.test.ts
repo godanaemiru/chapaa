@@ -140,7 +140,7 @@ describe("sqlite persistence", () => {
     const second = launch();
     const res = await second.inject({ method: "GET", url: `/collection/v1_0/requesttopay/${ref}`, headers: auth });
     expect(res.json().status).toBe("FAILED");
-    expect(res.json().reason.code).toBe("EXPIRED");
+    expect(res.json().reason).toBe("EXPIRED");
   });
 
   it("keeps C2B URL registrations across a restart", async () => {

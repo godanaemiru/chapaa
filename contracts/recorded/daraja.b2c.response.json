@@ -3,8 +3,8 @@
   "source": "sandbox",
   "status": 200,
   "body": {
-    "ConversationID": "AG_20261129_0100100305a2kidfq3ct",
-    "OriginatorConversationID": "5ea4c43b-3bb1-45f8-851d-9effb9652670",
+    "ConversationID": "AG_20261129_010010030nkhzz2rj567",
+    "OriginatorConversationID": "c40e1ea4-4b79-4168-bd58-02fdce023414",
     "ResponseCode": "0",
     "ResponseDescription": "Accept the service request successfully."
   }

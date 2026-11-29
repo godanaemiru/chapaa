@@ -399,10 +399,12 @@ async function recordMomo() {
 
       const callback = await rx.next("/momo", 15_000);
       if (callback && final === "SUCCESSFUL") save("momo.callback.successful", undefined, callback);
+      if (callback && final === "FAILED") save("momo.callback.failed", undefined, callback);
     }
 
     const balance = await call("GET", `${base}/collection/v1_0/account/balance`, headers);
-    save("momo.balance", balance.status, balance.body);
+    if (balance.status < 400) save("momo.balance", balance.status, balance.body);
+    else console.log(`balance returned HTTP ${balance.status} ${JSON.stringify(balance.body)} (not saved)`);
   });
 
   await step("MoMo disbursement", async () => {

@@ -1,0 +1,10 @@
+{
+  "id": "momo.token",
+  "source": "sandbox",
+  "status": 200,
+  "body": {
+    "access_token": "REDACTED",
+    "token_type": "access_token",
+    "expires_in": 3600
+  }
+}

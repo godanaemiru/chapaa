@@ -48,7 +48,7 @@ const status = (path: string, ref: string) =>
 beforeEach(async () => {
   received = [];
   receiver = Fastify();
-  receiver.put("/cb", async (req) => {
+  receiver.post("/cb", async (req) => {
     received.push({ method: req.method, body: req.body });
     return {};
   });
@@ -122,7 +122,7 @@ describe("momo", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  it("requesttopay: 202, pending, then SUCCESSFUL with a PUT callback", async () => {
+  it("requesttopay: 202, pending, then SUCCESSFUL with a POST callback that omits payerMessage", async () => {
     const ref = randomUUID();
     const res = await pay(ref, "46733123450");
     expect(res.statusCode).toBe(202);
@@ -131,7 +131,8 @@ describe("momo", () => {
     expect(pending.json().status).toBe("PENDING");
 
     await waitFor(() => received.length === 1);
-    expect(received[0]!.method).toBe("PUT");
+    expect(received[0]!.method).toBe("POST");
+    expect(received[0]!.body).not.toHaveProperty("payerMessage");
     expect(received[0]!.body.status).toBe("SUCCESSFUL");
     expect(received[0]!.body.externalId).toBe("ext-1");
 
@@ -153,14 +154,14 @@ describe("momo", () => {
     await pay(ref, "46733123452");
     await waitFor(() => received.length === 1);
     expect(received[0]!.body.status).toBe("FAILED");
-    expect(received[0]!.body.reason.code).toBe("NOT_ENOUGH_FUNDS");
+    expect(received[0]!.body.reason).toBe("NOT_ENOUGH_FUNDS");
   });
 
   it("rejected via header override", async () => {
     const ref = randomUUID();
     await pay(ref, "46733123450", { "x-chapaa-scenario": "user_cancelled" });
     await waitFor(() => received.length === 1);
-    expect(received[0]!.body.reason.code).toBe("APPROVAL_REJECTED");
+    expect(received[0]!.body.reason).toBe("APPROVAL_REJECTED");
   });
 
   it("timeout sends no callback and ends FAILED/EXPIRED", async () => {
@@ -170,7 +171,7 @@ describe("momo", () => {
     expect(received).toHaveLength(0);
     const res = await status("/collection/v1_0/requesttopay", ref);
     expect(res.json().status).toBe("FAILED");
-    expect(res.json().reason.code).toBe("EXPIRED");
+    expect(res.json().reason).toBe("EXPIRED");
   });
 
   it("duplicate_callback delivers twice", async () => {

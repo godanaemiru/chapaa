@@ -1,0 +1,8 @@
+{
+  "id": "momo.apikey.create",
+  "source": "sandbox",
+  "status": 201,
+  "body": {
+    "apiKey": "REDACTED"
+  }
+}

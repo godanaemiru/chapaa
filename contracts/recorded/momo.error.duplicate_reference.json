@@ -1,0 +1,9 @@
+{
+  "id": "momo.error.duplicate_reference",
+  "source": "sandbox",
+  "status": 409,
+  "body": {
+    "message": "Duplicated reference id. Creation of resource failed.",
+    "code": "RESOURCE_ALREADY_EXIST"
+  }
+}

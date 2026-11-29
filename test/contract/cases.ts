@@ -268,6 +268,11 @@ export function buildCases(h: Harness): Record<string, Driver> {
       await h.callbacks(tag);
       return momoStatus("/collection/v1_0/requesttopay", ref);
     },
+    "momo.callback.failed": async () => {
+      const tag = h.tag();
+      await momoPay(randomUUID(), "46733123452", tag);
+      return callback((await h.callbacks(tag))[0]);
+    },
     "momo.transfer.status.successful": async () => {
       const ref = randomUUID();
       const tag = h.tag();

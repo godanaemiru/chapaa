@@ -84,7 +84,7 @@ describe("early_callback", () => {
     expect(events).toEqual(["callback"]);
   });
 
-  it("MoMo: the PUT callback lands before the 202", async () => {
+  it("MoMo: the callback lands before the 202", async () => {
     start();
     const res = await app.inject({
       method: "POST",

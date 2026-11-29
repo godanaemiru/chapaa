@@ -14,10 +14,11 @@ const PRODUCTS: Record<Product, { kind: string; resource: string; party: "payer"
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const FAILURES: Record<string, { code: string; message: string }> = {
-  user_cancelled: { code: "APPROVAL_REJECTED", message: "The request was rejected by the party." },
-  insufficient_funds: { code: "NOT_ENOUGH_FUNDS", message: "The party has insufficient funds." },
-  timeout: { code: "EXPIRED", message: "The request expired." },
+// The sandbox reports the failure reason as a plain string code (observed 2026-11-29), not an object.
+const FAILURES: Record<string, string> = {
+  user_cancelled: "APPROVAL_REJECTED",
+  insufficient_funds: "NOT_ENOUGH_FUNDS",
+  timeout: "EXPIRED",
 };
 
 function apiError(reply: FastifyReply, status: number, code: string, message: string) {
@@ -50,8 +51,14 @@ function statusBody(tx: Transaction, party: "payer" | "payee") {
     status: tx.state === "pending" ? "PENDING" : tx.state === "succeeded" ? "SUCCESSFUL" : "FAILED",
   };
   if (tx.state === "succeeded") body.financialTransactionId = tx.ids.financialTransactionId;
-  if (tx.state === "failed" || tx.state === "timeout") body.reason = FAILURES[tx.scenario] ?? FAILURES.timeout;
+  if (tx.state === "failed" || tx.state === "timeout") body.reason = FAILURES[tx.scenario] ?? "EXPIRED";
   return body;
+}
+
+// The callback body is the status body without payerMessage (observed on the sandbox, 2026-11-29).
+function callbackBody(tx: Transaction, party: "payer" | "payee") {
+  const { payerMessage: _omitted, ...rest } = statusBody(tx, party);
+  return rest;
 }
 
 function finalize(
@@ -67,7 +74,7 @@ function finalize(
       tx.state = "succeeded";
       tx.ids.financialTransactionId = String(Math.floor(Math.random() * 9e9) + 1e9);
     }
-    return scenario === "timeout" ? undefined : statusBody(tx, party);
+    return scenario === "timeout" ? undefined : callbackBody(tx, party);
   });
 }
 
@@ -121,7 +128,7 @@ function registerProduct(app: FastifyInstance, ctx: ProviderContext, product: Pr
       amount,
       phone,
       ids: { referenceId },
-      ...(callbackUrl && { callbackUrl, callbackMethod: "PUT" as const }),
+      ...(callbackUrl && { callbackUrl }),
       request: body,
       createdAt: new Date().toISOString(),
       attempts: [],

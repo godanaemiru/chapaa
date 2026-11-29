@@ -36,7 +36,7 @@ Pick the outcome with a magic phone number or the `X-Chapaa-Scenario` header (he
 | `254700000003` | `timeout` | no callback; query returns `1037` |
 | `254700000004` | `duplicate_callback` | success callback delivered twice |
 | `254700000005` | `delayed_callback` | success state now, callback after 90s |
-| `46733123451`–`55` | same five, for MTN MoMo | MoMo callbacks are `PUT`; failures carry `reason.code` (`APPROVAL_REJECTED`, `NOT_ENOUGH_FUNDS`, `EXPIRED`) |
+| `46733123451`–`55` | same five, for MTN MoMo | MoMo callbacks are `POST` (without `payerMessage`); a failure's `reason` is a string such as `APPROVAL_REJECTED`, `NOT_ENOUGH_FUNDS` or `EXPIRED` |
 | `254700000006` / `46733123456` | `early_callback` | the callback is delivered **before** the API call returns, to catch code that stores the transaction id only after the response |
 | anything else | `success` | success callback after 2s |
 
@@ -130,11 +130,11 @@ Each fixture says where it came from:
 
 | `source` | Meaning | Count |
 |---|---|---|
-| `sandbox` | observed on the real Daraja sandbox (2026-11-28 and 2026-11-29) | 13 |
-| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 9 |
-| `unverified` | written from memory; the suite only pins current behaviour | 12 |
+| `sandbox` | observed on the real Daraja and MTN MoMo sandboxes (2026-11-28 and 2026-11-29) | 21 |
+| `docs-mirror` | written from the Daraja v3 docs, read through a third-party GitHub mirror of the Safaricom pages, not the official portal | 8 |
+| `unverified` | written from memory; the suite only pins current behaviour | 6 |
 
-The thirteen `sandbox` fixtures are the OAuth token, the STK Push response, the STK query both while pending (HTTP 200 with result code `4999`) and once settled, a real STK callback (a cancelled payment, code `1032`), the C2B simulate response, the B2C response, the Account Balance response, three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request), and two failure results: B2C with `2001` ("The initiator information is invalid.") and a reversal of an unknown transaction with `R000002`. The B2C failure and the reversal failure match what the docs mirror showed. Successful B2C, Transaction Status and Reversal results, and the Account Balance result, are not recorded yet: the sandbox rejected our initiator security credential (`2001`), so those calls never succeeded. All MoMo fixtures are `unverified`: the MTN pages I could read didn't include response bodies. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
+Seven of the 21 `sandbox` fixtures are MoMo: the API user, API key and token calls, the request to pay (HTTP 202), the duplicate-reference error (HTTP 409), the status of a failed payment, and its callback. The other fourteen are Daraja: the OAuth token, the STK Push response, the STK query both while pending (HTTP 200 with result code `4999`) and once settled, a real STK callback (a cancelled payment, code `1032`), the C2B simulate response, the B2C, Account Balance and Reversal responses, three error bodies (missing `Authorization` header on STK Push and on OAuth, and a bad request), and two failure results: B2C with `2001` ("The initiator information is invalid.") and a reversal of an unknown transaction with `R000002`. The B2C failure and the reversal failure match what the docs mirror showed. Successful B2C, Transaction Status and Reversal results, and the Account Balance result, are not recorded: the sandbox rejected our initiator security credential in two runs (`2001`), and the balance result's `ErrorMsg` says why: "The current security credential of the user has expired." Recording them needs a sandbox initiator whose credential is still valid. The five `unverified` MoMo fixtures are the successful payment and its callback, Disbursements and the balance. Treat a green run as "matches what we believe", not "matches the provider", until a full recording has been made.
 
 Real recordings have corrected chapaa twice so far. A pending STK query was emulated as an HTTP 500 error, and the sandbox usually returns a normal 200 with result code `4999` ("The transaction is still under processing"). A cancelled payment's description was "Request cancelled by user", and the sandbox sends "Request Cancelled by user." with a capital C and a full stop.
 
@@ -175,8 +175,10 @@ Each step runs on its own, so a missing variable only skips that step. Recorded 
 - chapaa accepts any bearer token, any OAuth credentials and any MoMo subscription key. The real sandboxes reject them: Daraja answers an invalid token with `404 / 404.001.03` ("Invalid Access Token"), bad OAuth credentials with an empty `400`, and MoMo answers a missing or invalid subscription key with `401` and a `{statusCode, message}` body. chapaa only reproduces the missing-header case (`404.001.04` for Daraja).
 - Daraja rejects re-registering C2B URLs that are already registered (`500.003.1001`); chapaa lets you register again.
 - MoMo requires the callback URL host to be a hostname matching the API user's `providerCallbackHost` (not an IP; `INVALID_CALLBACK_URL_HOST` otherwise). chapaa accepts any URL, so a callback to `127.0.0.1` works locally but would be rejected by the real sandbox.
-- MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The callback's HTTP method and body aren't in the pages I could read; chapaa sends a `PUT` with the status body.
-- The MoMo failure reasons `APPROVAL_REJECTED` and `EXPIRED` are not in the failure-reason table I could read (it lists `NOT_ENOUGH_FUNDS`, `PAYER_NOT_FOUND`, `COULD_NOT_PERFORM_TRANSACTION` and others). They come from memory.
+- MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The sandbox sends the callback as a `POST` with the status body minus `payerMessage`, and chapaa now does the same.
+- The sandbox gave `INTERNAL_PROCESSING_ERROR` as the failure reason for its failing test number, `46733123450`. The reasons chapaa uses for its own scenarios (`APPROVAL_REJECTED`, `NOT_ENOUGH_FUNDS`, `EXPIRED`) are not confirmed: the failure-reason table I could read lists `NOT_ENOUGH_FUNDS` but not the other two.
+- `GET /collection/v1_0/account/balance` returned HTTP 404 (`RESOURCE_NOT_FOUND`) on the sandbox for a freshly created API user, so the MoMo balance fixture is still from memory.
+- The MoMo successful-payment flow, the callback for it, and Disbursements are not recorded yet: the sandbox's failing test number was the only payer used, and no Disbursement subscription was available.
 - Daraja's documented samples disagree with their own parameter tables on string versus number for `ResponseCode`, `ResultCode` and `expires_in`. chapaa follows the samples, and the OAuth contract accepts either type for `expires_in`.
 - Daraja `Password`, `SecurityCredential` and MoMo credentials and subscription keys are accepted without checking.
 

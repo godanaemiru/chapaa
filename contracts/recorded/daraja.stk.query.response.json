@@ -5,8 +5,8 @@
   "body": {
     "ResponseCode": "0",
     "ResponseDescription": "The service request has been accepted successfully",
-    "MerchantRequestID": "8f38-49f8-9be4-b87d691148b43137673",
-    "CheckoutRequestID": "ws_CO_291120260226372708374149",
+    "MerchantRequestID": "135b-4679-8ea6-1c3dca88c6a42677751",
+    "CheckoutRequestID": "ws_CO_291120261058324708374149",
     "ResultCode": "1032",
     "ResultDesc": "Request Cancelled by user."
   }
