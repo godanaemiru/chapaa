@@ -4,7 +4,7 @@ A local emulator for African mobile-money APIs. Point your existing M-Pesa (Dara
 
 **Website and live demo: <https://godanaemiru.github.io/chapaa/>**: press a test phone number and see the exact callback chapaa sends.
 
-> **Alpha.** chapaa has not yet been checked against the real sandboxes. The Daraja response shapes follow the Daraja v3 docs (read through a third-party mirror); the MTN MoMo shapes are mostly from memory and unconfirmed. Treat a passing test against chapaa as "matches what we believe", and still test against the real sandbox before going live. See [Contract tests](#contract-tests) for exactly what is verified, and issues and recorded fixtures are very welcome.
+> **Alpha.** Most response shapes were observed on the real Daraja and MTN MoMo sandboxes (23 of 35 contract fixtures); 8 follow the Daraja v3 docs and 4 are from memory and unconfirmed (MoMo Disbursement and the Daraja Account Balance result). Treat a passing test against chapaa as "matches what we recorded", and still test against the real sandbox before going live. See [Contract tests](#contract-tests) for exactly what is verified, and issues and recorded fixtures are very welcome.
 
 Supported: Daraja (STK Push, C2B, B2C, Transaction Status, Reversal, Account Balance) and MTN MoMo (Collections, Disbursements).
 
