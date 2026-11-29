@@ -48,6 +48,7 @@ Pick the outcome with a magic phone number or the `X-Chapaa-Scenario` header (he
 | `CHAPAA_CALLBACK_DELAY_MS` | `2000` | delay before the outcome is final |
 | `CHAPAA_DELAYED_CALLBACK_MS` | `90000` | delay for `delayed_callback` |
 | `CHAPAA_DB` | unset | SQLite file path; see Persistence |
+| `CHAPAA_STRICT_AUTH` | unset | `1` makes chapaa reject bad tokens and keys like the real APIs; see Strict auth |
 | `CHAPAA_REWRITE_LOCALHOST_TO` | unset | e.g. `host.docker.internal`, so callbacks to `localhost` reach the host from inside Docker |
 
 ## GitHub Action
@@ -57,7 +58,7 @@ Run the emulator in CI next to your tests. It works on Linux, macOS and Windows 
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: godanaemiru/chapaa@v0.2.8
+  - uses: godanaemiru/chapaa@v0.2.9
     id: chapaa
     with:
       callback-delay-ms: 200
@@ -75,6 +76,16 @@ steps:
 - `package: local` (the default) builds the chapaa source that ships with the action, which takes about 20 s. Once chapaa is published to npm, `package: chapaa@x.y.z` skips the build.
 - The step fails, with the emulator log printed, if the port is already taken or the server doesn't come up in time.
 - The emulator keeps running until the job ends; it isn't stopped by a post step.
+
+## Strict auth
+
+By default chapaa accepts any token, credential and key, so a missing or expired token in your code goes unnoticed until you hit the real sandbox. Set `CHAPAA_STRICT_AUTH=1` to turn on the checks:
+
+- **Daraja:** an `Authorization: Bearer` token must be one that `/oauth/v1/generate` issued and that has not expired, otherwise `404` / `404.001.03` ("Invalid Access Token"). Set `CHAPAA_DARAJA_CONSUMER_KEY` and `CHAPAA_DARAJA_CONSUMER_SECRET` to also reject other OAuth credentials with an empty `400`; without them any well-formed `key:secret` is accepted.
+- **MoMo:** every call needs an `Ocp-Apim-Subscription-Key` (`401` without). Set `CHAPAA_MOMO_SUBSCRIPTION_KEYS=key1,key2` to reject keys outside that list. The token call needs the Basic credentials of an API user that has an API key (create both with `/v1_0/apiuser` and `/apikey` first), and later calls need a token chapaa issued.
+- `CHAPAA_TOKEN_TTL_MS` (default `3600000`) sets how long tokens live. Set it low to test that your code refreshes expired tokens.
+
+Tokens are kept in memory, so a restart invalidates them even with `CHAPAA_DB`. The Daraja error codes and the empty `400` were seen on the real sandbox. The MoMo `401` messages are the standard text of the API gateway and were not recorded. Separate keys per MoMo product, and what the real MoMo API says for an expired bearer token, are not emulated.
 
 ## Persistence
 
@@ -172,7 +183,7 @@ Each step runs on its own, so a missing variable only skips that step. Recorded 
 
 ### Known differences from the real APIs
 
-- chapaa accepts any bearer token, any OAuth credentials and any MoMo subscription key. The real sandboxes reject them: Daraja answers an invalid token with `404 / 404.001.03` ("Invalid Access Token"), bad OAuth credentials with an empty `400`, and MoMo answers a missing or invalid subscription key with `401` and a `{statusCode, message}` body. chapaa only reproduces the missing-header case (`404.001.04` for Daraja).
+- By default chapaa accepts any bearer token, any OAuth credentials and any MoMo subscription key; set `CHAPAA_STRICT_AUTH=1` for [strict auth](#strict-auth). The real sandboxes reject them: Daraja answers an invalid token with `404 / 404.001.03` ("Invalid Access Token"), bad OAuth credentials with an empty `400`, and MoMo answers a missing or invalid subscription key with `401` and a `{statusCode, message}` body. chapaa only reproduces the missing-header case (`404.001.04` for Daraja).
 - Daraja rejects re-registering C2B URLs that are already registered (`500.003.1001`); chapaa lets you register again.
 - MoMo requires the callback URL host to be a hostname matching the API user's `providerCallbackHost` (not an IP; `INVALID_CALLBACK_URL_HOST` otherwise). chapaa accepts any URL, so a callback to `127.0.0.1` works locally but would be rejected by the real sandbox.
 - MoMo documents that a callback is sent once, with no retry, which is why retries are off by default. The sandbox sends the callback as a `POST` with the status body minus `payerMessage`, and chapaa now does the same.

@@ -57,6 +57,14 @@ export interface RetryConfig {
   factor: number;
 }
 
+export interface AuthConfig {
+  strict: boolean;
+  tokenTtlMs: number;
+  darajaKey?: string;
+  darajaSecret?: string;
+  momoSubscriptionKeys?: string[];
+}
+
 export interface Config {
   callbackDelayMs: number;
   delayedCallbackMs: number;
@@ -64,15 +72,17 @@ export interface Config {
   dbPath?: string;
   chaos: ChaosConfig;
   retry: RetryConfig;
+  auth: AuthConfig;
 }
 
 export type ChaosPatch = Partial<Omit<ChaosConfig, "latencyMs">> & {
   latencyMs?: Partial<ChaosConfig["latencyMs"]>;
 };
 
-export type ConfigOverrides = Partial<Omit<Config, "chaos" | "retry">> & {
+export type ConfigOverrides = Partial<Omit<Config, "chaos" | "retry" | "auth">> & {
   chaos?: ChaosPatch;
   retry?: Partial<RetryConfig>;
+  auth?: Partial<AuthConfig>;
 };
 
 export const DEFAULT_CONFIG: Config = {
@@ -80,4 +90,5 @@ export const DEFAULT_CONFIG: Config = {
   delayedCallbackMs: 90_000,
   chaos: { httpErrorRate: 0, outcomeFailureRate: 0, callbackJitterMs: 0, latencyMs: { min: 0, max: 0 } },
   retry: { maxAttempts: 1, baseDelayMs: 1000, factor: 2 },
+  auth: { strict: false, tokenTtlMs: 3_600_000 },
 };

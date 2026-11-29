@@ -19,6 +19,7 @@ export function buildServer(overrides: ConfigOverrides = {}, logger = false): Fa
       latencyMs: { ...DEFAULT_CONFIG.chaos.latencyMs, ...overrides.chaos?.latencyMs },
     },
     retry: { ...DEFAULT_CONFIG.retry, ...overrides.retry },
+    auth: { ...DEFAULT_CONFIG.auth, ...overrides.auth },
   };
   const chaos = new Chaos(config.chaos);
   const ctx: ProviderContext = {

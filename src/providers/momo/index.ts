@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { TokenBook, basicCredentials, bearer } from "../../core/tokens.js";
 import { isScenario } from "../../core/scenarios.js";
 import type { Scenario, Transaction } from "../../core/types.js";
 import { scheduleOutcome } from "../outcome.js";
@@ -30,11 +31,32 @@ function header(req: FastifyRequest, name: string): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-async function guard(req: FastifyRequest, reply: FastifyReply) {
-  if (!header(req, "authorization")?.startsWith("Bearer ")) {
+function makeGuard(ctx: ProviderContext, tokens: TokenBook) {
+  return async (req: FastifyRequest, reply: FastifyReply) => {
+    const authorization = header(req, "authorization");
+    if (!authorization?.startsWith("Bearer ") || (ctx.config.auth.strict && !tokens.isValid(bearer(authorization)))) {
+      return reply.code(401).send({
+        statusCode: 401,
+        message: "Access denied due to invalid subscription key or bearer token.",
+      });
+    }
+  };
+}
+
+async function subscriptionKeyHook(ctx: ProviderContext, req: FastifyRequest, reply: FastifyReply) {
+  if (!ctx.config.auth.strict) return;
+  const key = header(req, "ocp-apim-subscription-key");
+  const valid = ctx.config.auth.momoSubscriptionKeys;
+  if (!key) {
     return reply.code(401).send({
       statusCode: 401,
-      message: "Access denied due to invalid subscription key or bearer token.",
+      message: "Access denied due to missing subscription key. Make sure to include subscription key when making requests to an API.",
+    });
+  }
+  if (valid && !valid.includes(key)) {
+    return reply.code(401).send({
+      statusCode: 401,
+      message: "Access denied due to invalid subscription key. Make sure to provide a valid key for an active subscription.",
     });
   }
 }
@@ -78,14 +100,26 @@ function finalize(
   });
 }
 
-function registerProduct(app: FastifyInstance, ctx: ProviderContext, product: Product) {
+function registerProduct(
+  app: FastifyInstance,
+  ctx: ProviderContext,
+  product: Product,
+  tokens: TokenBook,
+  apiUsers: { get(id: string): { apiKey?: string } | undefined },
+) {
   const { kind, resource, party } = PRODUCTS[product];
+  const guard = makeGuard(ctx, tokens);
 
   app.post(`/${product}/token`, async (req, reply) => {
-    if (!header(req, "authorization")?.startsWith("Basic ")) {
+    const authorization = header(req, "authorization");
+    const creds = basicCredentials(authorization);
+    const denied = !authorization?.startsWith("Basic ") || (ctx.config.auth.strict && !(creds && creds.secret !== "" && apiUsers.get(creds.user)?.apiKey === creds.secret));
+    if (denied) {
       return reply.code(401).send({ statusCode: 401, message: "Access denied due to invalid credentials." });
     }
-    return { access_token: randomBytes(24).toString("hex"), token_type: "access_token", expires_in: 3600 };
+    const token = randomBytes(24).toString("hex");
+    tokens.issue(token);
+    return { access_token: token, token_type: "access_token", expires_in: 3600 };
   });
 
   app.post(`/${product}/v1_0/${resource}`, { onRequest: guard }, async (req, reply) => {
@@ -160,6 +194,9 @@ function registerProduct(app: FastifyInstance, ctx: ProviderContext, product: Pr
 
 export const momoProvider: ProviderPlugin = (ctx) => async (app) => {
   const apiUsers = ctx.store.namespace<{ providerCallbackHost: string; apiKey?: string }>("momo.apiusers");
+  const tokens = new TokenBook(() => ctx.config.auth.tokenTtlMs);
+
+  app.addHook("onRequest", (req, reply) => subscriptionKeyHook(ctx, req, reply));
 
   app.post("/v1_0/apiuser", async (req, reply) => {
     const id = header(req, "x-reference-id");
@@ -187,6 +224,6 @@ export const momoProvider: ProviderPlugin = (ctx) => async (app) => {
     return { providerCallbackHost: user.providerCallbackHost, targetEnvironment: "sandbox" };
   });
 
-  registerProduct(app, ctx, "collection");
-  registerProduct(app, ctx, "disbursement");
+  registerProduct(app, ctx, "collection", tokens, apiUsers);
+  registerProduct(app, ctx, "disbursement", tokens, apiUsers);
 };

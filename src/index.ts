@@ -5,7 +5,7 @@ import { buildServer } from "./server.js";
 const num = (name: string): number | undefined =>
   process.env[name] ? Number(process.env[name]) : undefined;
 
-const config: ConfigOverrides = { chaos: {}, retry: {} };
+const config: ConfigOverrides = { chaos: {}, retry: {}, auth: {} };
 
 const callbackDelay = num("CHAPAA_CALLBACK_DELAY_MS");
 if (callbackDelay !== undefined) config.callbackDelayMs = callbackDelay;
@@ -35,6 +35,13 @@ const baseDelay = num("CHAPAA_RETRY_BASE_DELAY_MS");
 if (baseDelay !== undefined) config.retry!.baseDelayMs = baseDelay;
 const factor = num("CHAPAA_RETRY_FACTOR");
 if (factor !== undefined) config.retry!.factor = factor;
+
+if (process.env.CHAPAA_STRICT_AUTH === "1" || process.env.CHAPAA_STRICT_AUTH === "true") config.auth!.strict = true;
+const tokenTtl = num("CHAPAA_TOKEN_TTL_MS");
+if (tokenTtl !== undefined) config.auth!.tokenTtlMs = tokenTtl;
+if (process.env.CHAPAA_DARAJA_CONSUMER_KEY) config.auth!.darajaKey = process.env.CHAPAA_DARAJA_CONSUMER_KEY;
+if (process.env.CHAPAA_DARAJA_CONSUMER_SECRET) config.auth!.darajaSecret = process.env.CHAPAA_DARAJA_CONSUMER_SECRET;
+if (process.env.CHAPAA_MOMO_SUBSCRIPTION_KEYS) config.auth!.momoSubscriptionKeys = process.env.CHAPAA_MOMO_SUBSCRIPTION_KEYS.split(",").map((k) => k.trim());
 
 const app = buildServer(config, true);
 

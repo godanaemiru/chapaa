@@ -4,6 +4,7 @@ import type { ProviderContext, ProviderPlugin } from "../types.js";
 import { registerAdmin } from "./admin.js";
 import { registerB2c } from "./b2c.js";
 import { registerC2b } from "./c2b.js";
+import { TokenBook, basicCredentials, bearer } from "../../core/tokens.js";
 import { outcomeScenario } from "../../core/scenarios.js";
 import { scheduleOutcome } from "../outcome.js";
 import { apiError, completedAt, darajaTimestamp, missingField, receiptNumber, scenarioFor } from "./shared.js";
@@ -56,10 +57,15 @@ function buildCallback(tx: Transaction) {
 }
 
 export const darajaProvider: ProviderPlugin = (ctx: ProviderContext) => async (app) => {
+  const tokens = new TokenBook(() => ctx.config.auth.tokenTtlMs);
+
   app.addHook("onRequest", async (req, reply) => {
     if (req.url.startsWith("/oauth/")) return;
     if (!req.headers.authorization?.startsWith("Bearer ")) {
       return apiError(reply, 404, "404.001.04", "Invalid Authentication Header");
+    }
+    if (ctx.config.auth.strict && !tokens.isValid(bearer(req.headers.authorization))) {
+      return apiError(reply, 404, "404.001.03", "Invalid Access Token");
     }
   });
 
@@ -67,7 +73,15 @@ export const darajaProvider: ProviderPlugin = (ctx: ProviderContext) => async (a
     if (!req.headers.authorization?.startsWith("Basic ")) {
       return apiError(reply, 400, "400.008.01", "Invalid Authentication passed");
     }
-    return { access_token: randomBytes(16).toString("hex"), expires_in: "3599" };
+    const { strict, darajaKey, darajaSecret } = ctx.config.auth;
+    if (strict) {
+      const creds = basicCredentials(req.headers.authorization);
+      const wrong = !creds || (darajaKey !== undefined && (creds.user !== darajaKey || creds.secret !== darajaSecret));
+      if (wrong) return reply.code(400).send();
+    }
+    const token = randomBytes(16).toString("hex");
+    tokens.issue(token);
+    return { access_token: token, expires_in: "3599" };
   });
 
   app.post("/mpesa/stkpush/v1/processrequest", async (req, reply) => {
